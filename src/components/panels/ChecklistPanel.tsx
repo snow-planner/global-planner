@@ -5,6 +5,8 @@ import SourceText from '../SourceText'
 import { ExternalLinkIcon } from '../icons'
 import { itemLink } from '../../utils/links'
 import PushToggle from './PushToggle'
+import { daysUntil, shortDate } from '../../utils/today'
+import { byDeadline } from '../../utils/deadline'
 import type { PushItem } from '../../services/push'
 import { messages } from '../../i18n'
 import { getDashboardText } from '../../i18n/dashboard'
@@ -24,16 +26,18 @@ interface Props {
   onAsk: (item: ChecklistItem) => void
   onClose: () => void
   pushItems: PushItem[] // 마감 알림 대상 (마감일이 있는 할 일)
+  previewItem: ChecklistItem | null // 테스트 알림 미리보기에 쓸 가장 급한 할 일
 }
 
-export default function ChecklistPanel({ lang, ready, items, done, onToggle, askedId, onAsk, onClose, pushItems }: Props) {
+export default function ChecklistPanel({ lang, ready, items, done, onToggle, askedId, onAsk, onClose, pushItems, previewItem }: Props) {
   const T = messages[lang].checklist
   const D = getDashboardText(lang)
   const [filter, setFilter] = useState<Filter>('all')
 
   const doneCount = items.filter((i) => done[i.id]).length
   const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0
-  const shown = filter === 'all' ? items : items.filter((i) => i.category === filter)
+  const sorted = [...items].sort(byDeadline)
+  const shown = filter === 'all' ? sorted : sorted.filter((i) => i.category === filter)
   const showScholarshipNote = (filter === 'all' || filter === 'scholarship') && shown.some((i) => i.category === 'scholarship')
 
   return (
@@ -52,7 +56,7 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
           <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${pct}%` }} />
         </div>
 
-        {ready && <PushToggle lang={lang} items={pushItems} />}
+        {ready && <PushToggle lang={lang} items={pushItems} preview={previewItem} />}
 
         <div className="mt-3 flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (
@@ -78,6 +82,18 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
               const isDone = !!done[it.id]
               const active = askedId === it.id
               const link = itemLink(it)
+              const left = it.dueDate ? daysUntil(it.dueDate) : null
+              const dueLabel =
+                left === null || !it.dueDate
+                  ? it.due
+                  : `${left < 0 ? D.due.overdue : left === 0 ? D.due.today : D.due.inDays(left)} · ${shortDate(it.dueDate)}`
+              const dueClass = isDone
+                ? 'text-gray-400'
+                : left !== null && left < 0
+                  ? 'font-semibold text-gray-500 line-through decoration-gray-300'
+                  : (left !== null && left <= 7) || (left === null && it.urgent)
+                    ? 'font-semibold text-alert'
+                    : 'text-gray-500'
               return (
                 <li key={it.id} className={`rounded-xl border p-4 ${active ? 'border-brand bg-brand-soft ring-1 ring-brand' : 'border-line bg-white'}`}>
                   <div className="flex items-start gap-3">
@@ -97,7 +113,9 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
                         <span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-white text-brand' : 'bg-surface text-gray-500'}`}>
                           {T.groups[it.category].title}
                         </span>
-                        <span className={`text-xs ${isDone ? 'text-gray-400' : it.urgent ? 'font-semibold text-alert' : 'text-gray-500'}`}>{it.due}</span>
+                        <span className={`text-xs ${dueClass}`} title={it.due}>
+                          {dueLabel}
+                        </span>
                         {!isDone && (
                           <div className="ml-auto flex shrink-0 gap-1.5">
                             {link && (

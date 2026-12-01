@@ -4,6 +4,7 @@ import { mockReply } from '../mock/mockChat'
 import { CHAT_HISTORY_LIMIT, ENTRY_CUTOFF } from '../constants'
 import { messages } from '../i18n'
 import { monthName } from '../i18n/format'
+import { demoToday, todayString } from '../utils/today'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 
@@ -19,7 +20,7 @@ function conditionsText(c: Conditions) {
   const visa = { d2: 'D-2', other: 'Other', none: 'Prefer not to say' }[c.visa]
   return [
     '[My conditions]',
-    `- Today: ${new Date().toLocaleDateString('sv-SE')}`,
+    `- Today: ${todayString()}`,
     `- Student type: ${status}`,
     `- Year: ${c.year}`,
     ...(c.major.trim() ? [`- Major: ${c.major.trim()}`] : []),
@@ -96,6 +97,18 @@ function writeLatest(cacheKey: string, plan: Plan) {
   }
 }
 
+// 저장된 계획을 모두 지워요. 프롬프트·지식자료를 바꾼 뒤 주소에 ?replan 을 붙여 열면 새로 만들어요
+// (체크리스트 완료 표시는 그대로 둬요)
+export function clearPlanCache() {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(PLAN_CACHE_PREFIX))
+      .forEach((k) => localStorage.removeItem(k))
+  } catch {
+    // 저장소를 못 쓰면 지울 것도 없어요
+  }
+}
+
 function readPlan(key: string): Plan | null {
   try {
     const raw = localStorage.getItem(key)
@@ -125,7 +138,9 @@ export async function getPlan(conditions: Conditions, lang: ViewLang): Promise<P
   }
 
   const language = LANG_NAMES[lang]
-  const cacheKey = PLAN_CACHE_PREFIX + JSON.stringify({ conditions, language })
+  // 시연 기준일을 쓰면 그 날짜로 만든 계획을 따로 저장해요 (실제 날짜 계획과 섞이지 않게)
+  const demo = demoToday()
+  const cacheKey = PLAN_CACHE_PREFIX + JSON.stringify(demo ? { conditions, language, demo } : { conditions, language })
 
   const cached = readPlan(cacheKey)
   if (cached) {
