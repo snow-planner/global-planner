@@ -73,13 +73,15 @@ function parsePlan(content: string) {
   const items = (checklist as Record<string, unknown>[])
     .filter((it) => it && typeof it === 'object' && CATEGORIES.includes(it.category as string))
     .map((it, i) => {
-      const { dueDate, link, ...rest } = it
+      const { dueDate, link, short, ...rest } = it
       return {
         ...rest,
         id: typeof it.id === 'string' && it.id ? it.id : `item-${i + 1}`,
         urgent: typeof it.urgent === 'boolean' ? it.urgent : false,
         // 마감일은 YYYY-MM-DD 형식일 때만 남겨요 (알림 계산용)
         ...(typeof dueDate === 'string' && DATE.test(dueDate) && !Number.isNaN(Date.parse(dueDate)) ? { dueDate } : {}),
+        // 짧은 이름은 30자 이하일 때만 남겨요 (추천 질문 카드용)
+        ...(typeof short === 'string' && short.trim() && short.trim().length <= 30 ? { short: short.trim() } : {}),
         // 링크는 학교 도메인 https 주소일 때만 남겨요
         ...(typeof link === 'string' && isSchoolUrl(link) ? { link } : {}),
       }

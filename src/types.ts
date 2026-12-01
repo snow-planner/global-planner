@@ -52,6 +52,7 @@ export interface ChecklistItem {
   urgent: boolean
   link?: string // 할 일 바로가기 (학교 도메인만 사용)
   dueDate?: string // YYYY-MM-DD, 마감 알림 계산용
+  short?: string // 추천 질문 카드에 쓰는 짧은 할 일 이름 (예: 필수교육 이수)
 }
 
 export type ChatAction =

@@ -97,6 +97,18 @@ function writeLatest(cacheKey: string, plan: Plan) {
   }
 }
 
+// 저장된 계획을 모두 지워요. 프롬프트·지식자료를 바꾼 뒤 주소에 ?replan 을 붙여 열면 새로 만들어요
+// (체크리스트 완료 표시는 그대로 둬요)
+export function clearPlanCache() {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(PLAN_CACHE_PREFIX))
+      .forEach((k) => localStorage.removeItem(k))
+  } catch {
+    // 저장소를 못 쓰면 지울 것도 없어요
+  }
+}
+
 function readPlan(key: string): Plan | null {
   try {
     const raw = localStorage.getItem(key)

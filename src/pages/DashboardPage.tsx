@@ -15,6 +15,13 @@ import { getPlan, type PlanSource } from '../services/planner'
 import type { PushItem } from '../services/push'
 import { byDeadline, isOverdue } from '../utils/deadline'
 import { shortDate } from '../utils/today'
+
+// 카드 질문이 너무 길어지지 않게 할 일 문장을 줄여요 (short가 없을 때만)
+const CARD_TEXT_MAX = 26
+function shortText(text: string) {
+  const first = text.split(/[,.]\s/)[0].trim()
+  return first.length <= CARD_TEXT_MAX ? first : `${first.slice(0, CARD_TEXT_MAX).trim()}…`
+}
 import { defaultChecklistDone, defaultConditions, PANEL_INLINE_MIN_WIDTH, ROUTES, STORAGE_KEYS } from '../constants'
 import { messages } from '../i18n'
 import { getDashboardText } from '../i18n/dashboard'
@@ -104,7 +111,7 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
   const upcoming = items.filter((i) => !done[i.id] && !isOverdue(i)).sort(byDeadline)
   const myCards: HomeCard[] = upcoming
     .slice(0, 2)
-    .map((i) => ({ cat: i.category, q: D.cardTemplate(i.text), mine: true }))
+    .map((i) => ({ cat: i.category, q: D.cardTemplate(i.short ?? shortText(i.text)), mine: true }))
 
   // 첫 화면 "오늘 할 일": 아직 안 한 급한 항목 하나
   const todayItem = upcoming[0]
