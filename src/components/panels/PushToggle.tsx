@@ -2,16 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { BellIcon } from '../icons'
 import { getDashboardText } from '../../i18n/dashboard'
 import { disablePush, enablePush, pushStatus, sendTestPush, syncPush, type PushItem, type PushStatus } from '../../services/push'
-import type { ViewLang } from '../../types'
+import type { ChecklistItem, ViewLang } from '../../types'
+import { daysUntil } from '../../utils/today'
 
 interface Props {
   lang: ViewLang
   items: PushItem[] // 마감일이 있는 할 일 (완료 여부 포함)
+  preview: ChecklistItem | null // 테스트 알림을 이 할 일의 마감 알림 모양으로 보여줘요
 }
+
+const PREVIEW_DAYS = 7 // 마감일을 모르면 D-7 알림 모양으로 보여줘요
 
 const SYNC_DELAY_MS = 800 // 체크를 연달아 바꿔도 한 번만 서버에 보내요
 
-export default function PushToggle({ lang, items }: Props) {
+export default function PushToggle({ lang, items, preview }: Props) {
   const P = getDashboardText(lang).push
   const [status, setStatus] = useState<PushStatus | null>(null)
   const [busy, setBusy] = useState(false)
@@ -69,7 +73,8 @@ export default function PushToggle({ lang, items }: Props) {
 
   const test = () =>
     run(async () => {
-      await sendTestPush(lang)
+      const left = preview?.dueDate ? daysUntil(preview.dueDate) : null
+      await sendTestPush(lang, preview ? { title: preview.text, days: left !== null && left >= 0 ? left : PREVIEW_DAYS } : undefined)
       setNote(P.testSent)
     })
 

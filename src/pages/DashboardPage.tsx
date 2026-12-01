@@ -13,6 +13,8 @@ import { getDday } from '../utils/dday'
 import { conditionChips } from '../utils/conditions'
 import { getPlan, type PlanSource } from '../services/planner'
 import type { PushItem } from '../services/push'
+import { byDeadline, isOverdue } from '../utils/deadline'
+import { shortDate } from '../utils/today'
 import { defaultChecklistDone, defaultConditions, PANEL_INLINE_MIN_WIDTH, ROUTES, STORAGE_KEYS } from '../constants'
 import { messages } from '../i18n'
 import { getDashboardText } from '../i18n/dashboard'
@@ -99,20 +101,19 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
   }
 
   // 첫 화면 추천 질문: 아직 안 한 할 일 중 급한 것부터 2개
-  const myCards: HomeCard[] = items
-    .filter((i) => !done[i.id])
-    .sort((a, b) => Number(b.urgent) - Number(a.urgent))
+  const upcoming = items.filter((i) => !done[i.id] && !isOverdue(i)).sort(byDeadline)
+  const myCards: HomeCard[] = upcoming
     .slice(0, 2)
     .map((i) => ({ cat: i.category, q: D.cardTemplate(i.text), mine: true }))
 
   // 첫 화면 "오늘 할 일": 아직 안 한 급한 항목 하나
-  const todayItem = items.find((i) => i.urgent && !done[i.id]) ?? items.find((i) => !done[i.id])
+  const todayItem = upcoming[0]
   const todaySlot = todayItem && (
     <div className="mt-6 flex w-full items-center gap-4 rounded-xl bg-brand-soft px-5 py-4 text-left short:mt-3 short:py-3">
       <div className="min-w-0 flex-1">
         <p className="text-xs font-bold text-brand">{D.today}</p>
         <p className="mt-1 truncate text-sm font-semibold text-ink">
-          {todayItem.text} · {todayItem.due}
+          {todayItem.text} · {todayItem.dueDate ? shortDate(todayItem.dueDate) : todayItem.due}
         </p>
       </div>
       <Link to={ROUTES.checklist} className="shrink-0 rounded-full bg-brand px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">
@@ -155,7 +156,7 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
                 {panel === 'plan' ? (
                   <PlanPanel lang={lang} plan={plan} source={source} tab={tab} onTab={setTab} updated={updated} onClose={closePanel} />
                 ) : (
-                  <ChecklistPanel lang={lang} ready={ready} items={items} done={done} onToggle={toggle} askedId={askedId} onAsk={ask} onClose={closePanel} pushItems={pushItems} />
+                  <ChecklistPanel lang={lang} ready={ready} items={items} done={done} onToggle={toggle} askedId={askedId} onAsk={ask} onClose={closePanel} pushItems={pushItems} previewItem={upcoming[0] ?? null} />
                 )}
               </aside>
             </>

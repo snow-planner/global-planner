@@ -114,8 +114,9 @@ export async function disablePush() {
   }
 }
 
-export async function sendTestPush(lang: ViewLang) {
+// preview가 있으면 그 할 일의 마감 알림 모양으로 "[미리보기]" 알림을 보내요
+export async function sendTestPush(lang: ViewLang, preview?: { title: string; days: number }) {
   const token = savedToken()
   if (!token) throw new Error('no_token')
-  await post('/api/notify-test', 'POST', { token, lang })
+  await post('/api/notify-test', 'POST', { token, lang, preview })
 }

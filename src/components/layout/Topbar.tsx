@@ -5,6 +5,7 @@ import { getDashboardText } from '../../i18n/dashboard'
 import { LANG_OPTIONS, ROUTES } from '../../constants'
 import { formatDate, type getDday } from '../../utils/dday'
 import type { ViewLang } from '../../types'
+import { demoToday, shortDate } from '../../utils/today'
 
 interface Props {
   lang: ViewLang
@@ -15,6 +16,7 @@ interface Props {
 export default function Topbar({ lang, onLangChange, dday }: Props) {
   const D = getDashboardText(lang)
   const L = messages[lang].planner
+  const demo = demoToday()
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-white px-4 lg:h-[72px] lg:px-8">
@@ -25,6 +27,12 @@ export default function Topbar({ lang, onLangChange, dday }: Props) {
         <h1 className="shrink-0 text-lg font-bold lg:text-xl">{D.chatTitle}</h1>
         <p className="hidden truncate text-[13px] text-gray-500 md:block">{D.chatSub}</p>
       </div>
+
+      {demo && (
+        <p className="inline-flex h-8 shrink-0 items-center rounded-full border border-warn-line bg-warn-bg px-3 text-[12px] font-bold text-warn">
+          {D.demoDate(shortDate(demo))}
+        </p>
+      )}
 
       {dday && (
         <p

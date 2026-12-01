@@ -20,8 +20,8 @@ export const mockChecklist: ChecklistItem[] = [
   { id: 'a1', category: 'academics', text: 'Check which required courses you have completed', ko: '외국인 필수 과목', due: 'Before registration', source: '학업 > 수강신청 및 수강 과목 > 외국인 필수 과목 · 유학생서비스팀', urgent: false },
   { id: 'a2', category: 'academics', text: 'Plan at least 12 credits, excluding P/F courses', ko: '필수 학점', due: 'This semester', source: '학업 > 수강신청 및 수강 과목 > 필수 학점 · 유학생서비스팀', urgent: false },
   { id: 'a3', category: 'academics', text: 'Prepare for TOPIK 4, the Korean-track graduation requirement', ko: '졸업 요건', due: 'Before graduation', source: '학업 > 학적 변동 > 졸업 · 학사팀, 유학생서비스팀', urgent: false },
-  { id: 'c1', category: 'scholarship', text: 'Complete Korean Life and Laws Education', ko: '한국생활법령교육', due: 'Announced period', source: '학업 > 외국인유학생 필수교육 · 유학생서비스팀', urgent: true },
-  { id: 'c2', category: 'scholarship', text: 'Complete Sexual Violence Prevention Education', ko: '성폭력예방교육', due: 'Announced period', source: '학업 > 외국인유학생 필수교육 · 유학생서비스팀', urgent: true },
+  { id: 'c1', category: 'scholarship', text: 'Complete Korean Life and Laws Education', ko: '한국생활법령교육', due: 'By Nov 30', dueDate: '2026-11-30', source: '학업 > 외국인유학생 필수교육 · 유학생서비스팀', urgent: true },
+  { id: 'c2', category: 'scholarship', text: 'Complete Sexual Violence Prevention Education', ko: '성폭력예방교육', due: 'By Nov 30', dueDate: '2026-11-30', source: '학업 > 외국인유학생 필수교육 · 유학생서비스팀', urgent: true },
   { id: 'c3', category: 'scholarship', text: 'Check scholarship criteria against last semester’s GPA and TOPIK level', ko: '외국인 유학생 장학금(학부)', due: 'Before next semester', source: '캠퍼스생활 > 장학금 > 학부 · 유학생서비스팀', urgent: false },
 ]
 

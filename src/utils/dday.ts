@@ -1,6 +1,7 @@
 import type { ViewLang } from '../types'
 import { LOCALES } from '../i18n'
 import { VISA_APPLY_MONTHS_BEFORE } from '../constants'
+import { todayDate } from './today'
 
 function parseDate(value: string) {
   const [y, m, d] = value.split('-').map(Number)
@@ -8,8 +9,7 @@ function parseDate(value: string) {
 }
 
 export function getDday(expiry: string) {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  const today = todayDate()
   const end = parseDate(expiry)
   const daysLeft = Math.max(0, Math.ceil((end.getTime() - today.getTime()) / 86400000))
   const opens = new Date(end)

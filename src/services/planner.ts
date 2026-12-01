@@ -4,6 +4,7 @@ import { mockReply } from '../mock/mockChat'
 import { CHAT_HISTORY_LIMIT, ENTRY_CUTOFF } from '../constants'
 import { messages } from '../i18n'
 import { monthName } from '../i18n/format'
+import { demoToday, todayString } from '../utils/today'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 
@@ -19,7 +20,7 @@ function conditionsText(c: Conditions) {
   const visa = { d2: 'D-2', other: 'Other', none: 'Prefer not to say' }[c.visa]
   return [
     '[My conditions]',
-    `- Today: ${new Date().toLocaleDateString('sv-SE')}`,
+    `- Today: ${todayString()}`,
     `- Student type: ${status}`,
     `- Year: ${c.year}`,
     ...(c.major.trim() ? [`- Major: ${c.major.trim()}`] : []),
@@ -125,7 +126,9 @@ export async function getPlan(conditions: Conditions, lang: ViewLang): Promise<P
   }
 
   const language = LANG_NAMES[lang]
-  const cacheKey = PLAN_CACHE_PREFIX + JSON.stringify({ conditions, language })
+  // 시연 기준일을 쓰면 그 날짜로 만든 계획을 따로 저장해요 (실제 날짜 계획과 섞이지 않게)
+  const demo = demoToday()
+  const cacheKey = PLAN_CACHE_PREFIX + JSON.stringify(demo ? { conditions, language, demo } : { conditions, language })
 
   const cached = readPlan(cacheKey)
   if (cached) {
