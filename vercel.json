@@ -1,7 +1,31 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ],
   "functions": {
-    "api/plan.ts": { "maxDuration": 60 },
-    "api/chat.ts": { "maxDuration": 60 }
-  }
+    "api/plan.ts": {
+      "maxDuration": 60
+    },
+    "api/chat.ts": {
+      "maxDuration": 60
+    },
+    "api/subscribe.ts": {
+      "maxDuration": 15
+    },
+    "api/notify-test.ts": {
+      "maxDuration": 15
+    },
+    "api/notify-due.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/notify-due",
+      "schedule": "0 0 * * *"
+    }
+  ]
 }

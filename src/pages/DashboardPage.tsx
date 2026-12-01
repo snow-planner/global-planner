@@ -12,6 +12,7 @@ import { useHtmlLang } from '../hooks/useHtmlLang'
 import { getDday } from '../utils/dday'
 import { conditionChips } from '../utils/conditions'
 import { getPlan, type PlanSource } from '../services/planner'
+import type { PushItem } from '../services/push'
 import { defaultChecklistDone, defaultConditions, PANEL_INLINE_MIN_WIDTH, ROUTES, STORAGE_KEYS } from '../constants'
 import { messages } from '../i18n'
 import { getDashboardText } from '../i18n/dashboard'
@@ -89,6 +90,14 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
     setEditing(false)
   }
 
+  // 마감 알림 대상: 마감일(YYYY-MM-DD)이 있는 할 일 + 입력한 D-2 체류만료일
+  const pushItems: PushItem[] = items
+    .filter((i) => i.dueDate)
+    .map((i) => ({ id: i.id, title: i.text, dueDate: i.dueDate as string, done: !!done[i.id] }))
+  if (conditions.visa === 'd2' && conditions.visaExpiry) {
+    pushItems.push({ id: 'visa-expiry', title: D.push.visaItem, dueDate: conditions.visaExpiry, done: false })
+  }
+
   // 첫 화면 추천 질문: 아직 안 한 할 일 중 급한 것부터 2개
   const myCards: HomeCard[] = items
     .filter((i) => !done[i.id])
@@ -146,7 +155,7 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
                 {panel === 'plan' ? (
                   <PlanPanel lang={lang} plan={plan} source={source} tab={tab} onTab={setTab} updated={updated} onClose={closePanel} />
                 ) : (
-                  <ChecklistPanel lang={lang} ready={ready} items={items} done={done} onToggle={toggle} askedId={askedId} onAsk={ask} onClose={closePanel} />
+                  <ChecklistPanel lang={lang} ready={ready} items={items} done={done} onToggle={toggle} askedId={askedId} onAsk={ask} onClose={closePanel} pushItems={pushItems} />
                 )}
               </aside>
             </>

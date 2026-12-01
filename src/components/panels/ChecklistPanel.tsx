@@ -4,6 +4,8 @@ import PanelHeader from './PanelHeader'
 import SourceText from '../SourceText'
 import { ExternalLinkIcon } from '../icons'
 import { itemLink } from '../../utils/links'
+import PushToggle from './PushToggle'
+import type { PushItem } from '../../services/push'
 import { messages } from '../../i18n'
 import { getDashboardText } from '../../i18n/dashboard'
 import { ROUTES } from '../../constants'
@@ -21,9 +23,10 @@ interface Props {
   askedId: string | null // 지금 채팅에서 물어본 항목 (강조 표시)
   onAsk: (item: ChecklistItem) => void
   onClose: () => void
+  pushItems: PushItem[] // 마감 알림 대상 (마감일이 있는 할 일)
 }
 
-export default function ChecklistPanel({ lang, ready, items, done, onToggle, askedId, onAsk, onClose }: Props) {
+export default function ChecklistPanel({ lang, ready, items, done, onToggle, askedId, onAsk, onClose, pushItems }: Props) {
   const T = messages[lang].checklist
   const D = getDashboardText(lang)
   const [filter, setFilter] = useState<Filter>('all')
@@ -48,6 +51,8 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
         <div role="img" aria-label={T.progressAria(doneCount, items.length)} className="h-2 overflow-hidden rounded-full bg-line">
           <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${pct}%` }} />
         </div>
+
+        {ready && <PushToggle lang={lang} items={pushItems} />}
 
         <div className="mt-3 flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (
@@ -93,28 +98,30 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
                           {T.groups[it.category].title}
                         </span>
                         <span className={`text-xs ${isDone ? 'text-gray-400' : it.urgent ? 'font-semibold text-alert' : 'text-gray-500'}`}>{it.due}</span>
-                        {!isDone && link && (
+                        {!isDone && (
+                          <div className="ml-auto flex shrink-0 gap-1.5">
+                            {link && (
                           <a
                             href={link}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${it.text} · ${D.openOfficial}`}
-                            className="ml-auto inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-brand px-3 text-xs font-semibold text-white hover:bg-brand-dark"
+                            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-brand px-3 text-xs font-semibold text-white hover:bg-brand-dark"
                           >
                             {D.goTo}
                             <ExternalLinkIcon className="h-3.5 w-3.5" />
                           </a>
-                        )}
-                        {!isDone && (
+                            )}
                           <button
                             type="button"
                             onClick={() => onAsk(it)}
-                            className={`${link ? '' : 'ml-auto '}h-7 shrink-0 cursor-pointer rounded-full px-3 text-xs font-semibold ${
+                            className={`h-7 shrink-0 cursor-pointer rounded-full px-3 text-xs font-semibold ${
                               active ? 'bg-brand text-white' : 'border border-brand text-brand hover:bg-brand-soft'
                             }`}
                           >
                             {D.ask}
                           </button>
+                          </div>
                         )}
                       </div>
                       <p className="text-xs leading-relaxed text-gray-400">

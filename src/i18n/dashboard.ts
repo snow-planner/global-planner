@@ -23,6 +23,22 @@ export interface DashboardText {
   openOfficial: string // 근거 링크 설명 (스크린리더)
   forYou: string // 내 계획에서 만든 추천 질문 배지
   cardTemplate: (item: string) => string // 내 할 일로 만드는 추천 질문
+  push: {
+    title: string
+    desc: string
+    on: string
+    off: string
+    test: string
+    enabled: (n: number) => string
+    noDates: string
+    testSent: string
+    unsupported: string
+    iosInstall: string
+    denied: string
+    unconfigured: string
+    error: string
+    visaItem: string
+  }
   all: string
   planTitle: string
   checklistTitle: string
@@ -59,6 +75,22 @@ const ko: DashboardText = {
   openOfficial: '공식 안내 새 창으로 열기',
   forYou: '내 할 일',
   cardTemplate: (item) => `"${item}" 어떻게, 언제까지 해야 해요?`,
+  push: {
+    title: '마감 알림',
+    desc: '마감 7일 전과 1일 전에 이 기기로 알려드려요.',
+    on: '알림 받기',
+    off: '알림 끄기',
+    test: '테스트 알림 보내기',
+    enabled: (n) => `알림이 켜져 있어요 · 마감일이 있는 할 일 ${n}개`,
+    noDates: '알림이 켜져 있어요 · 아직 마감일이 정해진 할 일이 없어요',
+    testSent: '테스트 알림을 보냈어요. 잠시 뒤 알림이 떠요.',
+    unsupported: '이 브라우저는 알림을 지원하지 않아요. Chrome이나 Edge에서 열어 주세요.',
+    iosInstall: '아이폰은 Safari 공유 버튼 → "홈 화면에 추가"로 설치한 뒤, 홈 화면 앱에서 알림을 켤 수 있어요.',
+    denied: '알림이 차단돼 있어요. 브라우저 사이트 설정에서 알림을 허용해 주세요.',
+    unconfigured: '알림 기능을 준비하고 있어요.',
+    error: '알림 설정에 실패했어요. 잠시 뒤 다시 시도해 주세요.',
+    visaItem: '유학(D-2) 체류만료일',
+  },
   all: '전체',
   planTitle: '내 계획',
   checklistTitle: '체크리스트',
@@ -100,6 +132,22 @@ const en: DashboardText = {
   openOfficial: 'Open the official page in a new tab',
   forYou: 'My to-do',
   cardTemplate: (item) => `How and by when should I do "${item}"?`,
+  push: {
+    title: 'Deadline reminders',
+    desc: 'We will notify this device 7 days and 1 day before each deadline.',
+    on: 'Turn on',
+    off: 'Turn off',
+    test: 'Send a test notification',
+    enabled: (n) => `Reminders are on · ${n} to-do${n === 1 ? '' : 's'} with a deadline`,
+    noDates: 'Reminders are on · no to-dos with a set deadline yet',
+    testSent: 'Test notification sent. It will appear shortly.',
+    unsupported: 'This browser does not support notifications. Please open it in Chrome or Edge.',
+    iosInstall: 'On iPhone, tap Share → "Add to Home Screen" in Safari, then turn on reminders in the home screen app.',
+    denied: 'Notifications are blocked. Allow them in your browser site settings.',
+    unconfigured: 'Reminders are being prepared.',
+    error: 'Could not set up reminders. Please try again shortly.',
+    visaItem: 'D-2 stay expiry date (유학(D-2) 체류만료일)',
+  },
   all: 'All',
   planTitle: 'My plan',
   checklistTitle: 'Checklist',
@@ -141,6 +189,22 @@ const zh: DashboardText = {
   openOfficial: '在新标签页打开官方页面',
   forYou: '我的待办',
   cardTemplate: (item) => `“${item}”应该怎么做？截止到什么时候？`,
+  push: {
+    title: '截止提醒',
+    desc: '我们会在截止前7天和前1天通知这台设备。',
+    on: '开启提醒',
+    off: '关闭提醒',
+    test: '发送测试通知',
+    enabled: (n) => `提醒已开启 · ${n}项待办有截止日期`,
+    noDates: '提醒已开启 · 暂无设定截止日期的待办',
+    testSent: '已发送测试通知，稍后会显示。',
+    unsupported: '此浏览器不支持通知，请用 Chrome 或 Edge 打开。',
+    iosInstall: 'iPhone 请在 Safari 点击分享 →“添加到主屏幕”，然后在主屏幕应用中开启提醒。',
+    denied: '通知已被阻止，请在浏览器网站设置中允许通知。',
+    unconfigured: '提醒功能正在准备中。',
+    error: '提醒设置失败，请稍后再试。',
+    visaItem: 'D-2 居留到期日（유학(D-2) 체류만료일）',
+  },
   all: '全部',
   planTitle: '我的计划',
   checklistTitle: '清单',
@@ -182,6 +246,22 @@ const vi: DashboardText = {
   openOfficial: 'Mở trang chính thức trong tab mới',
   forYou: 'Việc của bạn',
   cardTemplate: (item) => `Tôi cần làm "${item}" như thế nào và hạn chót là khi nào?`,
+  push: {
+    title: 'Nhắc hạn chót',
+    desc: 'Chúng tôi sẽ thông báo trên thiết bị này trước hạn chót 7 ngày và 1 ngày.',
+    on: 'Bật nhắc',
+    off: 'Tắt nhắc',
+    test: 'Gửi thông báo thử',
+    enabled: (n) => `Đã bật nhắc · ${n} việc có hạn chót`,
+    noDates: 'Đã bật nhắc · chưa có việc nào có hạn chót',
+    testSent: 'Đã gửi thông báo thử. Thông báo sẽ hiện sau giây lát.',
+    unsupported: 'Trình duyệt này không hỗ trợ thông báo. Hãy mở bằng Chrome hoặc Edge.',
+    iosInstall: 'Trên iPhone, chạm Chia sẻ → "Thêm vào MH chính" trong Safari, rồi bật nhắc trong ứng dụng trên màn hình chính.',
+    denied: 'Thông báo đang bị chặn. Hãy cho phép trong cài đặt trang web của trình duyệt.',
+    unconfigured: 'Tính năng nhắc đang được chuẩn bị.',
+    error: 'Không thể bật nhắc. Vui lòng thử lại sau.',
+    visaItem: 'Ngày hết hạn lưu trú D-2 (유학(D-2) 체류만료일)',
+  },
   all: 'Tất cả',
   planTitle: 'Kế hoạch',
   checklistTitle: 'Danh sách việc',
@@ -223,6 +303,22 @@ const mn: DashboardText = {
   openOfficial: 'Албан ёсны хуудсыг шинэ цонхонд нээх',
   forYou: 'Миний ажил',
   cardTemplate: (item) => `"${item}"-ийг хэрхэн, хэзээ хүртэл хийх вэ?`,
+  push: {
+    title: 'Эцсийн хугацааны сануулга',
+    desc: 'Эцсийн хугацаанаас 7 хоног болон 1 хоногийн өмнө энэ төхөөрөмжид мэдэгдэнэ.',
+    on: 'Асаах',
+    off: 'Унтраах',
+    test: 'Туршилтын мэдэгдэл илгээх',
+    enabled: (n) => `Сануулга асаалттай · эцсийн хугацаатай ${n} ажил`,
+    noDates: 'Сануулга асаалттай · эцсийн хугацаа тогтоосон ажил алга',
+    testSent: 'Туршилтын мэдэгдэл илгээлээ. Удахгүй гарч ирнэ.',
+    unsupported: 'Энэ хөтөч мэдэгдэл дэмждэггүй. Chrome эсвэл Edge-ээр нээнэ үү.',
+    iosInstall: 'iPhone дээр Safari-д Хуваалцах → "Нүүр дэлгэцэнд нэмэх" дарж, нүүр дэлгэцийн апп-аас сануулгыг асаана уу.',
+    denied: 'Мэдэгдэл хаагдсан байна. Хөтчийн сайтын тохиргооноос зөвшөөрнө үү.',
+    unconfigured: 'Сануулгын функцийг бэлтгэж байна.',
+    error: 'Сануулга тохируулж чадсангүй. Түр хүлээгээд дахин оролдоно уу.',
+    visaItem: 'D-2 оршин суух хугацаа дуусах өдөр (유학(D-2) 체류만료일)',
+  },
   all: 'Бүгд',
   planTitle: 'Миний төлөвлөгөө',
   checklistTitle: 'Шалгах жагсаалт',
