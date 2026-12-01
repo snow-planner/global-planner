@@ -50,6 +50,8 @@ export interface ChecklistItem {
   due: string
   source: string
   urgent: boolean
+  link?: string // 할 일 바로가기 (학교 도메인만 사용)
+  dueDate?: string // YYYY-MM-DD, 마감 알림 계산용
 }
 
 export type ChatAction =

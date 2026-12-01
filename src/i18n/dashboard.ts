@@ -19,6 +19,10 @@ export interface DashboardText {
   close: string
   ask: string
   askTemplate: (item: string) => string
+  goTo: string // 할 일 바로가기 버튼
+  openOfficial: string // 근거 링크 설명 (스크린리더)
+  forYou: string // 내 계획에서 만든 추천 질문 배지
+  cardTemplate: (item: string) => string // 내 할 일로 만드는 추천 질문
   all: string
   planTitle: string
   checklistTitle: string
@@ -51,6 +55,10 @@ const ko: DashboardText = {
   close: '닫기',
   ask: '물어보기',
   askTemplate: (item) => `"${item}" 자세히 알려줘`,
+  goTo: '바로가기',
+  openOfficial: '공식 안내 새 창으로 열기',
+  forYou: '내 할 일',
+  cardTemplate: (item) => `"${item}" 어떻게, 언제까지 해야 해요?`,
   all: '전체',
   planTitle: '내 계획',
   checklistTitle: '체크리스트',
@@ -88,6 +96,10 @@ const en: DashboardText = {
   close: 'Close',
   ask: 'Ask',
   askTemplate: (item) => `Tell me more about "${item}"`,
+  goTo: 'Go',
+  openOfficial: 'Open the official page in a new tab',
+  forYou: 'My to-do',
+  cardTemplate: (item) => `How and by when should I do "${item}"?`,
   all: 'All',
   planTitle: 'My plan',
   checklistTitle: 'Checklist',
@@ -125,6 +137,10 @@ const zh: DashboardText = {
   close: '关闭',
   ask: '提问',
   askTemplate: (item) => `请详细说明“${item}”`,
+  goTo: '前往',
+  openOfficial: '在新标签页打开官方页面',
+  forYou: '我的待办',
+  cardTemplate: (item) => `“${item}”应该怎么做？截止到什么时候？`,
   all: '全部',
   planTitle: '我的计划',
   checklistTitle: '清单',
@@ -162,6 +178,10 @@ const vi: DashboardText = {
   close: 'Đóng',
   ask: 'Hỏi',
   askTemplate: (item) => `Cho tôi biết thêm về "${item}"`,
+  goTo: 'Đi tới',
+  openOfficial: 'Mở trang chính thức trong tab mới',
+  forYou: 'Việc của bạn',
+  cardTemplate: (item) => `Tôi cần làm "${item}" như thế nào và hạn chót là khi nào?`,
   all: 'Tất cả',
   planTitle: 'Kế hoạch',
   checklistTitle: 'Danh sách việc',
@@ -199,6 +219,10 @@ const mn: DashboardText = {
   close: 'Хаах',
   ask: 'Асуух',
   askTemplate: (item) => `"${item}"-ийн талаар дэлгэрэнгүй хэлээч`,
+  goTo: 'Очих',
+  openOfficial: 'Албан ёсны хуудсыг шинэ цонхонд нээх',
+  forYou: 'Миний ажил',
+  cardTemplate: (item) => `"${item}"-ийг хэрхэн, хэзээ хүртэл хийх вэ?`,
   all: 'Бүгд',
   planTitle: 'Миний төлөвлөгөө',
   checklistTitle: 'Шалгах жагсаалт',

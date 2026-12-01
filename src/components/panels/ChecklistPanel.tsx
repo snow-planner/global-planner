@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PanelHeader from './PanelHeader'
+import SourceText from '../SourceText'
+import { ExternalLinkIcon } from '../icons'
+import { itemLink } from '../../utils/links'
 import { messages } from '../../i18n'
 import { getDashboardText } from '../../i18n/dashboard'
 import { ROUTES } from '../../constants'
@@ -69,6 +72,7 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
             {shown.map((it) => {
               const isDone = !!done[it.id]
               const active = askedId === it.id
+              const link = itemLink(it)
               return (
                 <li key={it.id} className={`rounded-xl border p-4 ${active ? 'border-brand bg-brand-soft ring-1 ring-brand' : 'border-line bg-white'}`}>
                   <div className="flex items-start gap-3">
@@ -89,11 +93,23 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
                           {T.groups[it.category].title}
                         </span>
                         <span className={`text-xs ${isDone ? 'text-gray-400' : it.urgent ? 'font-semibold text-alert' : 'text-gray-500'}`}>{it.due}</span>
+                        {!isDone && link && (
+                          <a
+                            href={link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${it.text} · ${D.openOfficial}`}
+                            className="ml-auto inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-brand px-3 text-xs font-semibold text-white hover:bg-brand-dark"
+                          >
+                            {D.goTo}
+                            <ExternalLinkIcon className="h-3.5 w-3.5" />
+                          </a>
+                        )}
                         {!isDone && (
                           <button
                             type="button"
                             onClick={() => onAsk(it)}
-                            className={`ml-auto h-7 shrink-0 cursor-pointer rounded-full px-3 text-xs font-semibold ${
+                            className={`${link ? '' : 'ml-auto '}h-7 shrink-0 cursor-pointer rounded-full px-3 text-xs font-semibold ${
                               active ? 'bg-brand text-white' : 'border border-brand text-brand hover:bg-brand-soft'
                             }`}
                           >
@@ -101,7 +117,9 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
                           </button>
                         )}
                       </div>
-                      <p className="text-xs leading-relaxed text-gray-400">{it.source}</p>
+                      <p className="text-xs leading-relaxed text-gray-400">
+                        <SourceText source={it.source} label={D.openOfficial} />
+                      </p>
                     </div>
                   </div>
                 </li>

@@ -1,4 +1,5 @@
 import PanelHeader from './PanelHeader'
+import SourceText from '../SourceText'
 import { messages } from '../../i18n'
 import { DATA_TERM, TERMS } from '../../constants'
 import { getDashboardText } from '../../i18n/dashboard'
@@ -89,7 +90,7 @@ export default function PlanPanel({ lang, plan, source, tab, onTab, updated, onC
                     <div key={ri} className="rounded-xl border border-line bg-white p-4">
                       <p className="text-[15px] font-semibold leading-relaxed text-ink">{r.what}</p>
                       <p className="mt-2 text-xs leading-relaxed text-gray-500">
-                        {r.source} · <span className="font-medium text-brand">{r.office}</span>
+                        <SourceText source={r.source} label={D.openOfficial} /> · <span className="font-medium text-brand">{r.office}</span>
                       </p>
                     </div>
                   ))}
