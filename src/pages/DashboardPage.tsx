@@ -11,6 +11,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useHtmlLang } from '../hooks/useHtmlLang'
 import { getDday } from '../utils/dday'
 import { conditionChips } from '../utils/conditions'
+import { withOfficialDates } from '../utils/officialDates'
 import { getPlan, type PlanSource } from '../services/planner'
 import type { PushItem } from '../services/push'
 import { byDeadline, isOverdue } from '../utils/deadline'
@@ -61,7 +62,7 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
   // 체크 상태는 계획별 키로 저장해요 (패널·사이드바 배지가 같은 값을 써요)
   const [done, setDone] = useLocalStorage<Record<string, boolean>>(ready ? loaded.checklistKey : LOADING_CHECKLIST_KEY, defaultChecklistDone)
 
-  const items = plan?.checklist ?? []
+  const items = withOfficialDates(plan?.checklist ?? [], conditions, lang)
   const remaining = items.filter((i) => !done[i.id]).length
   const toggle = (id: string) => setDone((prev) => ({ ...prev, [id]: !prev[id] }))
 
@@ -103,7 +104,8 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
   const pushItems: PushItem[] = items
     .filter((i) => i.dueDate)
     .map((i) => ({ id: i.id, title: i.text, dueDate: i.dueDate as string, done: !!done[i.id] }))
-  if (conditions.visa === 'd2' && conditions.visaExpiry) {
+  // 체크리스트에 비자 연장 할 일이 이미 만료일로 들어가 있으면 알림이 두 번 가지 않게 해요
+  if (conditions.visa === 'd2' && conditions.visaExpiry && !pushItems.some((p) => p.dueDate === conditions.visaExpiry)) {
     pushItems.push({ id: 'visa-expiry', title: D.push.visaItem, dueDate: conditions.visaExpiry, done: false })
   }
 
