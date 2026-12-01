@@ -41,6 +41,16 @@ async function callSnowchat(
 }
 
 const CATEGORIES = ['stay', 'academics', 'scholarship']
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+
+function isSchoolUrl(url: string) {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && (u.hostname === 'sookmyung.ac.kr' || u.hostname.endsWith('.sookmyung.ac.kr'))
+  } catch {
+    return false
+  }
+}
 
 // SNOWCHAT 답변에서 JSON 객체만 꺼내서 계획 형태가 맞는지 확인해요
 function parsePlan(content: string) {
@@ -62,11 +72,18 @@ function parsePlan(content: string) {
 
   const items = (checklist as Record<string, unknown>[])
     .filter((it) => it && typeof it === 'object' && CATEGORIES.includes(it.category as string))
-    .map((it, i) => ({
-      ...it,
-      id: typeof it.id === 'string' && it.id ? it.id : `item-${i + 1}`,
-      urgent: typeof it.urgent === 'boolean' ? it.urgent : false,
-    }))
+    .map((it, i) => {
+      const { dueDate, link, ...rest } = it
+      return {
+        ...rest,
+        id: typeof it.id === 'string' && it.id ? it.id : `item-${i + 1}`,
+        urgent: typeof it.urgent === 'boolean' ? it.urgent : false,
+        // 마감일은 YYYY-MM-DD 형식일 때만 남겨요 (알림 계산용)
+        ...(typeof dueDate === 'string' && DATE.test(dueDate) && !Number.isNaN(Date.parse(dueDate)) ? { dueDate } : {}),
+        // 링크는 학교 도메인 https 주소일 때만 남겨요
+        ...(typeof link === 'string' && isSchoolUrl(link) ? { link } : {}),
+      }
+    })
 
   return { mustDos, thisSemester, nextSemester, checklist: items, needsConfirmation }
 }

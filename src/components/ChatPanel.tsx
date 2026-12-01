@@ -6,6 +6,8 @@ import { messages as dict } from '../i18n'
 import { getDashboardText } from '../i18n/dashboard'
 import { DATA_TERM, TERMS } from '../constants'
 import { parseChoices } from '../utils/choices'
+import { splitSource } from '../utils/links'
+import SourceText from './SourceText'
 import { ChevronRightIcon, SendIcon, SnowMark } from './icons'
 import type { ChatAction, ChatMessage, Conditions, ViewLang } from '../types'
 
@@ -36,9 +38,19 @@ interface Props {
   onAction: (action?: ChatAction) => void
   prefill?: { id: number; text: string } | null // 체크리스트 "물어보기"로 입력창에 채울 질문
   todaySlot?: ReactNode // 첫 화면 아래 "오늘 할 일" 카드
+  cards?: HomeCard[] // 내 계획의 미완료 할 일로 만든 추천 질문 (앞에 보여줘요)
 }
 
-export default function ChatPanel({ lang, summary, chips, conditions, onAction, prefill, todaySlot }: Props) {
+type Category = 'stay' | 'academics' | 'scholarship'
+export interface HomeCard {
+  cat: Category
+  q: string
+  mine?: boolean // 내 할 일에서 만든 카드
+}
+
+const MAX_HOME_CARDS = 4
+
+export default function ChatPanel({ lang, summary, chips, conditions, onAction, prefill, todaySlot, cards = [] }: Props) {
   const T = dict[lang].chat
   const D = getDashboardText(lang)
   const groups = dict[lang].checklist.groups
@@ -86,6 +98,11 @@ export default function ChatPanel({ lang, summary, chips, conditions, onAction, 
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
   }, [messages, sending])
 
+  // 내 할 일 카드를 앞에, 남는 자리는 기본 질문으로 채워요 (같은 질문은 한 번만)
+  const homeCards: HomeCard[] = [...cards, ...D.homeCards]
+    .filter((c, i, all) => all.findIndex((x) => x.q === c.q) === i)
+    .slice(0, MAX_HOME_CARDS)
+
   // 사용자가 직접 보낸 질문이 하나도 없으면 첫 화면(추천 질문 카드)을 보여줘요
   const started = messages.some((m) => m.role === 'user' && !m.local)
 
@@ -97,7 +114,9 @@ export default function ChatPanel({ lang, summary, chips, conditions, onAction, 
     setDraft('')
     setSending(true)
     const reply = await sendMessage(history, lang, conditions)
-    setMessages((prev) => [...prev, { role: 'bot', text: reply.text, source: reply.source }])
+    // 답변 마지막 줄의 "근거: …"는 떼어서 근거 상자로 보여줘요
+    const split = splitSource(reply.text)
+    setMessages((prev) => [...prev, { role: 'bot', text: split.body, source: reply.source ?? split.source }])
     setSending(false)
     onAction(reply.action)
   }
@@ -140,7 +159,7 @@ export default function ChatPanel({ lang, summary, chips, conditions, onAction, 
               <h2 className="mt-3 text-2xl font-bold short:mt-0 lg:text-[28px]">{D.homeTitle}</h2>
               <p className="max-w-xl text-[15px] leading-relaxed text-gray-500">{D.homeSub(chips)}</p>
               <div className="mt-6 grid w-full gap-3 short:mt-3 sm:grid-cols-2">
-                {D.homeCards.map((card) => (
+                {homeCards.map((card) => (
                   <button
                     key={card.q}
                     type="button"
@@ -148,7 +167,10 @@ export default function ChatPanel({ lang, summary, chips, conditions, onAction, 
                     disabled={sending}
                     className="group flex cursor-pointer flex-col items-start gap-3 rounded-[14px] border border-line bg-white p-5 text-left short:gap-2 short:p-4 transition-colors hover:border-brand disabled:opacity-50"
                   >
-                    <span className="rounded bg-surface px-2 py-0.5 text-[11px] font-semibold text-gray-500">{groups[card.cat].title}</span>
+                    <span className="flex flex-wrap gap-1.5">
+                      {card.mine && <span className="rounded bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">{D.forYou}</span>}
+                      <span className="rounded bg-surface px-2 py-0.5 text-[11px] font-semibold text-gray-500">{groups[card.cat].title}</span>
+                    </span>
                     <span className="flex w-full items-center justify-between gap-2 text-[15px] font-semibold text-ink">
                       {card.q}
                       <ChevronRightIcon className="h-4 w-4 shrink-0 text-gray-400 group-hover:text-brand" />
@@ -193,7 +215,13 @@ export default function ChatPanel({ lang, summary, chips, conditions, onAction, 
                         </ReactMarkdown>
                       </div>
                       {m.source && (
-                        <p className="mt-3 rounded-r-lg border-l-4 border-brand bg-surface px-4 py-3 text-[13px] leading-relaxed text-gray-700">{m.source}</p>
+                        <p className="mt-3 rounded-r-lg border-l-4 border-brand bg-surface px-4 py-3 text-[13px] leading-relaxed text-gray-700">
+                          {m.source.split('\n').map((line, li) => (
+                            <span key={li} className="block">
+                              <SourceText source={line} label={D.openOfficial} />
+                            </span>
+                          ))}
+                        </p>
                       )}
                     </div>
                     {parsed && parsed.choices.length > 0 && (

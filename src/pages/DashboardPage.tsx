@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Sidebar from '../components/layout/Sidebar'
 import Topbar from '../components/layout/Topbar'
 import BottomNav from '../components/layout/BottomNav'
-import ChatPanel from '../components/ChatPanel'
+import ChatPanel, { type HomeCard } from '../components/ChatPanel'
 import PlanPanel from '../components/panels/PlanPanel'
 import ChecklistPanel from '../components/panels/ChecklistPanel'
 import ConditionsModal from '../components/ConditionsModal'
@@ -12,6 +12,7 @@ import { useHtmlLang } from '../hooks/useHtmlLang'
 import { getDday } from '../utils/dday'
 import { conditionChips } from '../utils/conditions'
 import { getPlan, type PlanSource } from '../services/planner'
+import type { PushItem } from '../services/push'
 import { defaultChecklistDone, defaultConditions, PANEL_INLINE_MIN_WIDTH, ROUTES, STORAGE_KEYS } from '../constants'
 import { messages } from '../i18n'
 import { getDashboardText } from '../i18n/dashboard'
@@ -74,7 +75,7 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
   }
 
   const ask = (item: ChecklistItem) => {
-    setPrefill({ id: Date.now(), text: D.askTemplate(item.text) })
+    setPrefill((prev) => ({ id: (prev?.id ?? 0) + 1, text: D.askTemplate(item.text) }))
     setAskedId(item.id)
     // 패널이 채팅을 덮는 화면(1280px 미만)에서는 패널을 닫아 입력창이 보이게 해요
     if (!window.matchMedia(`(min-width: ${PANEL_INLINE_MIN_WIDTH}px)`).matches) closePanel()
@@ -88,6 +89,21 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
     setAskedId(null)
     setEditing(false)
   }
+
+  // 마감 알림 대상: 마감일(YYYY-MM-DD)이 있는 할 일 + 입력한 D-2 체류만료일
+  const pushItems: PushItem[] = items
+    .filter((i) => i.dueDate)
+    .map((i) => ({ id: i.id, title: i.text, dueDate: i.dueDate as string, done: !!done[i.id] }))
+  if (conditions.visa === 'd2' && conditions.visaExpiry) {
+    pushItems.push({ id: 'visa-expiry', title: D.push.visaItem, dueDate: conditions.visaExpiry, done: false })
+  }
+
+  // 첫 화면 추천 질문: 아직 안 한 할 일 중 급한 것부터 2개
+  const myCards: HomeCard[] = items
+    .filter((i) => !done[i.id])
+    .sort((a, b) => Number(b.urgent) - Number(a.urgent))
+    .slice(0, 2)
+    .map((i) => ({ cat: i.category, q: D.cardTemplate(i.text), mine: true }))
 
   // 첫 화면 "오늘 할 일": 아직 안 한 급한 항목 하나
   const todayItem = items.find((i) => i.urgent && !done[i.id]) ?? items.find((i) => !done[i.id])
@@ -124,6 +140,7 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
               onAction={handleAction}
               prefill={prefill}
               todaySlot={todaySlot}
+              cards={myCards}
             />
           </main>
 
@@ -138,7 +155,7 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
                 {panel === 'plan' ? (
                   <PlanPanel lang={lang} plan={plan} source={source} tab={tab} onTab={setTab} updated={updated} onClose={closePanel} />
                 ) : (
-                  <ChecklistPanel lang={lang} ready={ready} items={items} done={done} onToggle={toggle} askedId={askedId} onAsk={ask} onClose={closePanel} />
+                  <ChecklistPanel lang={lang} ready={ready} items={items} done={done} onToggle={toggle} askedId={askedId} onAsk={ask} onClose={closePanel} pushItems={pushItems} />
                 )}
               </aside>
             </>

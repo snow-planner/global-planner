@@ -33,7 +33,7 @@ function conditionsText(c: Conditions) {
   ].join('\n')
 }
 
-function getAccessCode() {
+export function getAccessCode() {
   try {
     return localStorage.getItem('snow-planner:code') ?? ''
   } catch {
