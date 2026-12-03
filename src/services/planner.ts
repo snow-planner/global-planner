@@ -34,14 +34,6 @@ function conditionsText(c: Conditions) {
   ].join('\n')
 }
 
-export function getAccessCode() {
-  try {
-    return localStorage.getItem('snow-planner:code') ?? ''
-  } catch {
-    return ''
-  }
-}
-
 function detectLang(text: string): string | null {
   if (/[\uac00-\ud7a3]/.test(text)) return 'Korean'
   if (/[\u4e00-\u9fff]/.test(text)) return 'Chinese'
@@ -163,7 +155,6 @@ async function requestPlan(conditions: Conditions, lang: ViewLang, cacheKey: str
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-demo-code': getAccessCode(),
       },
       body: JSON.stringify({ conditionsText: conditionsText(conditions), language }),
     })
@@ -205,13 +196,12 @@ export async function sendMessage(history: ChatMessage[], lang: ViewLang, condit
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-demo-code': getAccessCode(),
       },
       body: JSON.stringify({ messages: real }),
     })
 
-    if (res.status === 401) {
-      return { text: messages[lang].chat.errorNoCode }
+    if (res.status === 429) {
+      return { text: messages[lang].chat.errorLimited }
     }
     if (!res.ok) throw new Error(String(res.status))
 
