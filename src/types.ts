@@ -53,6 +53,17 @@ export interface ChecklistItem {
   link?: string // 할 일 바로가기 (학교 도메인만 사용)
   dueDate?: string // YYYY-MM-DD, 마감 알림 계산용
   short?: string // 추천 질문 카드에 쓰는 짧은 할 일 이름 (예: 필수교육 이수)
+  startDate?: string // YYYY-MM-DD, 시작일 (캘린더 기간 막대용)
+  steps?: string[] // 할 일을 끝내기 위한 단계 (지식자료에 나온 절차만, 최대 6개)
+}
+
+// 할 일 상태: 할 일 / 진행 중 / 완료 (칸반 3열)
+export type TaskStatus = 'todo' | 'doing' | 'done'
+
+// 브라우저에만 저장하는 진행 상태
+export interface TaskProgress {
+  status: TaskStatus
+  steps: boolean[] // 단계별 완료 여부 (steps와 같은 순서)
 }
 
 export type ChatAction =

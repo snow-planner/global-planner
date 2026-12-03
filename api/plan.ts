@@ -43,6 +43,21 @@ async function callSnowchat(
 
 const CATEGORIES = ['stay', 'academics', 'scholarship']
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+const MAX_STEPS = 6
+const MAX_STEP_LENGTH = 120
+
+function isDate(value: unknown): value is string {
+  return typeof value === 'string' && DATE.test(value) && !Number.isNaN(Date.parse(value))
+}
+
+// 단계: 빈 문장은 빼고, 너무 긴 문장은 자르고, 최대 6개까지
+function cleanSteps(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((s): s is string => typeof s === 'string' && s.trim() !== '')
+    .map((s) => s.trim().slice(0, MAX_STEP_LENGTH))
+    .slice(0, MAX_STEPS)
+}
 
 function isSchoolUrl(url: string) {
   try {
@@ -74,13 +89,21 @@ function parsePlan(content: string) {
   const items = (checklist as Record<string, unknown>[])
     .filter((it) => it && typeof it === 'object' && CATEGORIES.includes(it.category as string))
     .map((it, i) => {
-      const { dueDate, link, short, ...rest } = it
+      const { dueDate, startDate, steps, link, short, ...rest } = it
+      const due = isDate(dueDate) ? dueDate : undefined
+      // 시작일은 마감일보다 늦으면 버려요
+      const start = isDate(startDate) && (!due || startDate <= due) ? startDate : undefined
+      const cleaned = cleanSteps(steps)
       return {
         ...rest,
         id: typeof it.id === 'string' && it.id ? it.id : `item-${i + 1}`,
         urgent: typeof it.urgent === 'boolean' ? it.urgent : false,
         // 마감일은 YYYY-MM-DD 형식일 때만 남겨요 (알림 계산용)
-        ...(typeof dueDate === 'string' && DATE.test(dueDate) && !Number.isNaN(Date.parse(dueDate)) ? { dueDate } : {}),
+        ...(due ? { dueDate: due } : {}),
+        // 시작일도 YYYY-MM-DD 형식일 때만 남겨요 (캘린더 기간 막대용)
+        ...(start ? { startDate: start } : {}),
+        // 단계는 문장이 있을 때만 남겨요 (할 일 상세 체크리스트용)
+        ...(cleaned.length ? { steps: cleaned } : {}),
         // 짧은 이름은 30자 이하일 때만 남겨요 (추천 질문 카드용)
         ...(typeof short === 'string' && short.trim() && short.trim().length <= 30 ? { short: short.trim() } : {}),
         // 링크는 학교 도메인 https 주소일 때만 남겨요

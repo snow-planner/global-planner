@@ -16,6 +16,7 @@ import { getPlan, type PlanSource } from '../services/planner'
 import type { PushItem } from '../services/push'
 import { byDeadline, isOverdue } from '../utils/deadline'
 import { shortDate } from '../utils/today'
+import { isDone, setStatus, type ProgressMap } from '../utils/progress'
 
 // 카드 질문이 너무 길어지지 않게 할 일 문장을 줄여요 (short가 없을 때만)
 const CARD_TEXT_MAX = 26
@@ -59,12 +60,15 @@ export default function DashboardPage({ panel }: { panel: Panel }) {
   const ready = loaded?.key === planKey
   const plan = ready ? loaded.plan : null
   const source = ready ? loaded.source : null
-  // 체크 상태는 계획별 키로 저장해요 (패널·사이드바 배지가 같은 값을 써요)
-  const [done, setDone] = useLocalStorage<Record<string, boolean>>(ready ? loaded.checklistKey : LOADING_CHECKLIST_KEY, defaultChecklistDone)
+  // 진행 상태는 계획별 키로 저장해요 (패널·사이드바 배지가 같은 값을 써요)
+  const [progress, setProgress] = useLocalStorage<ProgressMap>(ready ? loaded.checklistKey : LOADING_CHECKLIST_KEY, defaultChecklistDone)
 
   const items = withOfficialDates(plan?.checklist ?? [], conditions, lang)
+  const done: Record<string, boolean> = Object.fromEntries(items.map((i) => [i.id, isDone(progress, i.id)]))
   const remaining = items.filter((i) => !done[i.id]).length
-  const toggle = (id: string) => setDone((prev) => ({ ...prev, [id]: !prev[id] }))
+  const stepCount = (id: string) => items.find((i) => i.id === id)?.steps?.length ?? 0
+  // 체크리스트에서 체크하면 완료, 다시 누르면 할 일로
+  const toggle = (id: string) => setProgress((prev) => setStatus(prev, id, isDone(prev, id) ? 'todo' : 'done', stepCount(id)))
 
   const L = messages[lang].planner
   const D = getDashboardText(lang)

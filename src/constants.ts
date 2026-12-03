@@ -1,3 +1,4 @@
+import type { ProgressMap } from './utils/progress'
 import type { Conditions, Lang, Term, YearMonth } from './types'
 
 // 화면 주소 (세 대시보드 주소는 오른쪽 패널만 달라요)
@@ -45,7 +46,7 @@ export const defaultConditions: Conditions = {
   visaExpiry: '', // 비어 있으면 D-day를 숨기고 챗봇에도 안 보내요
 }
 
-export const defaultChecklistDone: Record<string, boolean> = {}
+export const defaultChecklistDone: ProgressMap = {}
 
 // 언어 선택 목록 (조건 입력 · 상단바에서 같이 써요)
 export const LANG_OPTIONS: { value: Lang; label: string }[] = [
