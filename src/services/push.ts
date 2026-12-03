@@ -1,6 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app'
 import { deleteToken, getMessaging, getToken, isSupported } from 'firebase/messaging'
-import { getAccessCode } from './planner'
 import type { ViewLang } from '../types'
 
 // Firebase 웹 설정과 VAPID 공개키는 원래 브라우저에 공개되는 값이에요 (비밀 키 아님)
@@ -69,7 +68,7 @@ export async function pushStatus(): Promise<PushStatus> {
 async function post(path: string, method: 'POST' | 'DELETE', body: unknown) {
   const res = await fetch(path, {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-demo-code': getAccessCode() },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
   if (!res.ok) throw new Error(String(res.status))

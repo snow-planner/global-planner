@@ -7,8 +7,7 @@ import { clearPlanCache } from './services/planner'
 
 try {
   const params = new URLSearchParams(window.location.search)
-  const code = params.get('code')
-  if (code) localStorage.setItem('snow-planner:code', code)
+  localStorage.removeItem('snow-planner:code') // 예전 접근 코드는 더 이상 쓰지 않아요
   captureDemoToday(params.get('today'))
   if (params.has('replan')) clearPlanCache()
 } catch {

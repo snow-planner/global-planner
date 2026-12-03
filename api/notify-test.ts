@@ -1,12 +1,12 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { hasAccess } from './_lib/access.js'
+import { guard } from './_lib/usage.js'
 import { firebase, isDeadToken, SUBSCRIPTIONS, tokenId } from './_lib/firebase.js'
 import { pushText } from './_lib/pushText.js'
 
 // 내 기기로 테스트 알림 1건을 바로 보내요 (시연·확인용)
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-  if (!hasAccess(req)) return res.status(401).json({ error: 'Invalid access code' })
+  if (!(await guard(req, res, 'notifyTest'))) return
 
   const fb = firebase()
   if (!fb) return res.status(500).json({ error: 'Push is not configured' })

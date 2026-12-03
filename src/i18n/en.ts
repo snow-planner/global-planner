@@ -132,7 +132,7 @@ const en = {
     send: 'Send',
     thinking: 'Thinking…',
     newChat: 'New chat',
-    errorNoCode: 'An access code is required. Please open the link you received (with ?code=...).',
+    errorLimited: "You've reached today's usage limit. Please try again tomorrow.",
     errorFailed: 'Could not get an answer. Please try again.',
   },
 }

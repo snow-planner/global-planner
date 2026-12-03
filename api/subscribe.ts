@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { FieldValue } from 'firebase-admin/firestore'
-import { hasAccess } from './_lib/access.js'
+import { guard } from './_lib/usage.js'
 import { firebase, SUBSCRIPTIONS, tokenId } from './_lib/firebase.js'
 import { PUSH_LANGS } from './_lib/pushText.js'
 
@@ -34,7 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST' && req.method !== 'DELETE') {
     return res.status(405).json({ error: 'Method not allowed' })
   }
-  if (!hasAccess(req)) return res.status(401).json({ error: 'Invalid access code' })
+  if (!(await guard(req, res, 'subscribe'))) return
 
   const fb = firebase()
   if (!fb) return res.status(500).json({ error: 'Push is not configured' })

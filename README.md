@@ -51,7 +51,7 @@ vercel dev
 | `SNOWCHAT_ENDPOINT` | 대화용 챗봇 엔드포인트 |
 | `SNOWCHAT_PLAN_ENDPOINT` | 계획 생성용 JSON 챗봇 엔드포인트 |
 | `SNOWCHAT_API_KEY` | SNOWCHAT API 키 |
-| `DEMO_ACCESS_CODE` | 접근 코드 (설정 시 코드가 맞는 요청만 API 호출) |
+| `USAGE_SALT` | (선택) 사용량 제한용 IP 해시 값. 없으면 `CRON_SECRET` 사용 |
 | `VITE_USE_MOCK` | `false`면 실제 API 사용 |
 | `VITE_FIREBASE_API_KEY` | Firebase 웹 설정 (공개 값) |
 | `VITE_FIREBASE_PROJECT_ID` | Firebase 웹 설정 (공개 값) |
@@ -63,3 +63,14 @@ vercel dev
 
 ## 안내
 본 서비스는 유학생서비스팀 공개 자료(2026-2학기 기준)를 바탕으로 한 안내이며 공식 결정이 아닙니다. 최종 확인은 유학생서비스팀 또는 관할 출입국·외국인관서에서 해 주세요.
+
+## 사용량 제한
+
+접근 코드 없이 공개하는 대신, 하루 사용량을 Firestore(`usage/{날짜}`)에 세어 크레딧이 한 번에 소진되지 않게 해요. IP 원문은 저장하지 않고 해시만 저장해요. 한도는 `api/_lib/usage.ts`의 `LIMITS`에서 바꿀 수 있어요.
+
+| 기능 | 기기당 하루 | 전체 하루 |
+| --- | --- | --- |
+| 계획 생성 | 10회 | 200회 |
+| 질문 | 60회 | 600회 |
+| 알림 등록 | 30회 | 3000회 |
+| 테스트 알림 | 10회 | 500회 |
