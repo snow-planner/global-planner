@@ -23,7 +23,6 @@ export interface DashboardText {
   openOfficial: string // 근거 링크 설명 (스크린리더)
   forYou: string // 내 계획에서 만든 추천 질문 배지
   cardTemplate: (item: string) => string // 내 할 일로 만드는 추천 질문
-  demoDate: (date: string) => string // 시연 기준일 배지
   due: { inDays: (n: number) => string; today: string; overdue: string }
   push: {
     title: string
@@ -77,7 +76,6 @@ const ko: DashboardText = {
   openOfficial: '공식 안내 새 창으로 열기',
   forYou: '내 할 일',
   cardTemplate: (item) => `"${item}" 어떻게, 언제까지 해야 해요?`,
-  demoDate: (d) => `시연 기준일 ${d}`,
   due: { inDays: (n) => `D-${n}`, today: '오늘 마감', overdue: '마감 지남' },
   push: {
     title: '마감 알림',
@@ -136,7 +134,6 @@ const en: DashboardText = {
   openOfficial: 'Open the official page in a new tab',
   forYou: 'My to-do',
   cardTemplate: (item) => `How and by when should I do "${item}"?`,
-  demoDate: (d) => `Demo date ${d}`,
   due: { inDays: (n) => `D-${n}`, today: 'Due today', overdue: 'Past due' },
   push: {
     title: 'Deadline reminders',
@@ -195,7 +192,6 @@ const zh: DashboardText = {
   openOfficial: '在新标签页打开官方页面',
   forYou: '我的待办',
   cardTemplate: (item) => `“${item}”应该怎么做？截止到什么时候？`,
-  demoDate: (d) => `演示基准日 ${d}`,
   due: { inDays: (n) => `D-${n}`, today: '今天截止', overdue: '已过截止' },
   push: {
     title: '截止提醒',
@@ -254,7 +250,6 @@ const vi: DashboardText = {
   openOfficial: 'Mở trang chính thức trong tab mới',
   forYou: 'Việc của bạn',
   cardTemplate: (item) => `Tôi cần làm "${item}" như thế nào và hạn chót là khi nào?`,
-  demoDate: (d) => `Ngày demo ${d}`,
   due: { inDays: (n) => `D-${n}`, today: 'Hạn hôm nay', overdue: 'Đã quá hạn' },
   push: {
     title: 'Nhắc hạn chót',
@@ -313,7 +308,6 @@ const mn: DashboardText = {
   openOfficial: 'Албан ёсны хуудсыг шинэ цонхонд нээх',
   forYou: 'Миний ажил',
   cardTemplate: (item) => `"${item}"-ийг хэрхэн, хэзээ хүртэл хийх вэ?`,
-  demoDate: (d) => `Үзүүлэх огноо ${d}`,
   due: { inDays: (n) => `D-${n}`, today: 'Өнөөдөр дуусна', overdue: 'Хугацаа хэтэрсэн' },
   push: {
     title: 'Эцсийн хугацааны сануулга',
