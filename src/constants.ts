@@ -78,6 +78,7 @@ export const SOURCE_LINKS: { match: string; url: string }[] = [
   { match: '장학금 > 학부', url: `${ISS}/campus-life/department.do` },
   { match: '장학금(학부)', url: `${ISS}/campus-life/department.do` },
   { match: '외국인유학생 필수교육', url: `${ISS}/academics/international-students.do` },
+  { match: '학사일정', url: 'https://www.sookmyung.ac.kr/kr/university-life/academic-calendar.do' },
 ]
 
 // 할 일 단위 바로가기: 이 할 일은 안내 페이지 대신 실제로 하는 곳으로 보내요
