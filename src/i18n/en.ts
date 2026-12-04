@@ -71,6 +71,8 @@ const en = {
     expires: (d: string) => `Expires ${d}`,
     open: 'Extension window is open',
     opens: (d: string) => `Extension opens ${d}`,
+    expired: 'Visa expired',
+    expiredHelp: 'Your stay period has ended. Contact the International Student Service Team (유학생서비스팀) right away',
     noVisa: 'Add your D-2 expiry date on the conditions page to see your D-day.',
     must: 'Must-dos this semester',
     progress: 'Checklist progress',

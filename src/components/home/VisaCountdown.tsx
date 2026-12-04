@@ -17,11 +17,14 @@ const SOON_DAYS = 30 // 이 날 수 이하면 숫자를 빨간색으로 강조
 export default function VisaCountdown({ lang, dday }: Props) {
   const H = getHomeText(lang)
   const L = messages[lang].planner
-  const soon = dday.daysLeft <= SOON_DAYS
-  const digits = String(dday.daysLeft).split('')
+  const soon = dday.expired || dday.daysLeft <= SOON_DAYS
+  // 만료 전에는 D-남은 날, 만료 후에는 D+지난 날
+  const sign = dday.expired ? '+' : '-'
+  const digits = String(dday.expired ? dday.daysOver : dday.daysLeft).split('')
+  const sub = dday.expired ? L.expiredHelp : dday.windowOpen ? `${L.open} · ${H.visa.rule}` : L.opens(formatDate(dday.opens, lang))
 
   return (
-    <section aria-label={`${H.visa.label} D-${dday.daysLeft}`} className="rounded-2xl bg-brand px-5 py-5 text-white lg:px-8">
+    <section aria-label={dday.expired ? `${L.expired} D+${dday.daysOver}` : `${H.visa.label} D-${dday.daysLeft}`} className="rounded-2xl bg-brand px-5 py-5 text-white lg:px-8">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
@@ -29,17 +32,17 @@ export default function VisaCountdown({ lang, dday }: Props) {
               <PassportIcon />
             </span>
             <div className="min-w-0">
-              <p className="text-[13px] font-bold text-[#C9D6F2]">{soon ? H.visa.soon : H.visa.label}</p>
+              <p className="text-[13px] font-bold text-[#C9D6F2]">{dday.expired ? L.expired : soon ? H.visa.soon : H.visa.label}</p>
               <p className="text-xl font-bold">{H.visa.expires(formatDate(dday.end, lang))}</p>
             </div>
           </div>
-          <p className="mt-3 text-[13px] text-[#A9BCE6]">{dday.windowOpen ? `${L.open} · ${H.visa.rule}` : L.opens(formatDate(dday.opens, lang))}</p>
+          <p className="mt-3 text-[13px] text-[#A9BCE6]">{sub}</p>
         </div>
 
         {/* D-day 타일: 화면에는 글자 하나씩, 스크린리더는 위 aria-label로 읽어요 */}
         <div aria-hidden="true" className="flex items-center gap-2 md:gap-3">
-          <Tile soon={false}>D</Tile>
-          <span className="px-1 text-3xl font-bold md:text-4xl">-</span>
+          <Tile soon={dday.expired}>D</Tile>
+          <span className="px-1 text-3xl font-bold md:text-4xl">{sign}</span>
           {digits.map((d, i) => (
             <Tile key={i} soon={soon}>
               {d}

@@ -30,13 +30,13 @@ export default function Topbar({ lang, onLangChange, dday, title, sub }: Props) 
 
       {dday && (
         <p
-          title={dday.windowOpen ? L.open : L.opens(formatDate(dday.opens, lang))}
+          title={dday.expired ? L.expiredHelp : dday.windowOpen ? L.open : L.opens(formatDate(dday.opens, lang))}
           className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-bold ${
-            dday.windowOpen ? 'bg-alert-soft text-alert' : 'bg-brand-soft text-brand'
+            dday.expired || dday.windowOpen ? 'bg-alert-soft text-alert' : 'bg-brand-soft text-brand'
           }`}
         >
           <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current" />
-          {D.dday(dday.daysLeft)}
+          {dday.expired ? L.expired : D.dday(dday.daysLeft)}
           {dday.windowOpen && <span className="hidden font-medium xl:inline">· {L.open}</span>}
         </p>
       )}

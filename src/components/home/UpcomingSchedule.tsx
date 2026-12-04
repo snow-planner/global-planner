@@ -23,6 +23,7 @@ export default function UpcomingSchedule({ lang, ready, events }: Props) {
   // 비자 만료일 아래: 지금 연장 신청 가능한지
   const visaSub = (date: string) => {
     const d = getDday(date)
+    if (d.expired) return L.expired
     return d.windowOpen ? L.open : L.opens(formatDate(d.opens, lang))
   }
 
