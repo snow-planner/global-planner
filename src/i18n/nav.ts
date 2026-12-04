@@ -16,7 +16,7 @@ const ko: NavText = {
   nav: { home: '홈', calendar: '캘린더', tasks: '할 일', chat: '질문하기', conditions: '내 조건' },
   pages: {
     home: { title: '홈', sub: '지금 해야 할 일을 먼저 보여드려요' },
-    calendar: { title: '캘린더', sub: '학기 일정을 한눈에' },
+    calendar: { title: '캘린더', sub: '날짜별로 무엇을 해야 하는지 한눈에 보여요' },
     tasks: { title: '할 일', sub: '할 일마다 다음에 무엇을 하면 되는지 알려드려요' },
     chat: { title: '질문하기', sub: '모르는 건 모국어로 물어보세요' },
   },
