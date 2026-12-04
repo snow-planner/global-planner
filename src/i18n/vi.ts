@@ -72,6 +72,8 @@ const vi: Messages = {
     expires: (d) => `Hết hạn ngày ${d}`,
     open: 'Đã có thể xin gia hạn',
     opens: (d) => `Có thể xin gia hạn từ ${d}`,
+    expired: 'Visa đã hết hạn',
+    expiredHelp: 'Thời hạn lưu trú đã hết. Hãy liên hệ ngay Nhóm hỗ trợ du học sinh (유학생서비스팀)',
     noVisa: 'Nhập ngày hết hạn D-2 ở trang điều kiện để xem D-day.',
     must: 'Việc phải làm trong học kỳ này',
     progress: 'Tiến độ việc cần làm',

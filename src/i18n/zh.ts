@@ -70,6 +70,8 @@ const zh: Messages = {
     expires: (d) => `${d} 到期`,
     open: '现在可以申请延期',
     opens: (d) => `${d} 起可以申请延期`,
+    expired: '签证已到期',
+    expiredHelp: '居留期限已过，请立即联系留学生服务组 (유학생서비스팀)',
     noVisa: '在条件页面填写 D-2 到期日后，就会显示 D-day。',
     must: '本学期必做事项',
     progress: '清单进度',

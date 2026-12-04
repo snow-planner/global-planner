@@ -70,6 +70,8 @@ const ko: Messages = {
     expires: (d) => `${d} 만료`,
     open: '연장 신청 가능 기간',
     opens: (d) => `${d}부터 신청 가능`,
+    expired: '체류기간 만료',
+    expiredHelp: '체류기간이 지났어요. 유학생서비스팀에 바로 문의하세요',
     noVisa: '조건 입력에서 D-2 만료일을 넣으면 D-day가 표시돼요.',
     must: '이번 학기 꼭 할 일',
     progress: '체크리스트 진행률',
