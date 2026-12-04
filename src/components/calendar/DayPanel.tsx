@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { BellIcon } from '../icons'
+import { BellIcon, ExternalLinkIcon } from '../icons'
 import { CAT } from './colors'
 import { addDays, diffDays, marksOn, spansOf, toDate } from '../../utils/calendar'
 import { shortDate } from '../../utils/today'
 import { LOCALES, messages } from '../../i18n'
 import { getCalendarText } from '../../i18n/calendar'
+import { ACADEMIC_CALENDAR_URL, schoolEventName, schoolEventsOn, type SchoolEvent } from '../../utils/schoolCalendar'
 import type { ChecklistItem, ViewLang } from '../../types'
 
 interface Props {
@@ -14,10 +15,11 @@ interface Props {
   items: ChecklistItem[]
   done: Record<string, boolean>
   visaExpiry?: string
+  schoolEvents: SchoolEvent[] // 학교 학사일정 (학부생만, 아니면 빈 목록)
 }
 
 // 월 보기 오른쪽: 고른 날의 마감 · 겹치는 기간 · 알림
-export default function DayPanel({ lang, day, today, items, done, visaExpiry }: Props) {
+export default function DayPanel({ lang, day, today, items, done, visaExpiry, schoolEvents }: Props) {
   const C = getCalendarText(lang)
   const groups = messages[lang].checklist.groups
   const title = new Intl.DateTimeFormat(LOCALES[lang], { month: 'long', day: 'numeric', weekday: 'short' }).format(toDate(day))
@@ -26,7 +28,8 @@ export default function DayPanel({ lang, day, today, items, done, visaExpiry }: 
   const dues = marks.flatMap((m) => (m.kind === 'due' ? [m.item] : []))
   const alerts = marks.flatMap((m) => (m.kind === 'alert7' || m.kind === 'alert1' ? [m] : []))
   const overlaps = spansOf(items).filter((s) => s.start <= day && s.end >= day && s.end !== day)
-  const empty = !dues.length && !alerts.length && !overlaps.length && !marks.some((m) => m.kind === 'visa')
+  const school = schoolEventsOn(schoolEvents, day)
+  const empty = !dues.length && !alerts.length && !overlaps.length && !school.length && !marks.some((m) => m.kind === 'visa')
 
   return (
     <aside aria-label={title} className="rounded-2xl border border-line bg-white p-5">
@@ -88,6 +91,29 @@ export default function DayPanel({ lang, day, today, items, done, visaExpiry }: 
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {school.length > 0 && (
+        <section className="mt-6">
+          <h3 className="mb-2 text-[13px] font-semibold text-gray-600">{C.school}</h3>
+          <ul className="flex flex-col gap-2">
+            {school.map((e) => (
+              <li key={e.id} className="rounded-xl border-l-[3px] border-gray-300 bg-gray-100 px-3 py-2.5 text-gray-600">
+                <span className="block text-[13px] font-bold">{schoolEventName(e, lang)}</span>
+                <span className="block text-xs opacity-80">{e.start === e.end ? shortDate(e.start) : `${shortDate(e.start)} ~ ${shortDate(e.end)}`}</span>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={ACADEMIC_CALENDAR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-brand"
+          >
+            {C.schoolLink}
+            <ExternalLinkIcon className="h-3.5 w-3.5" />
+          </a>
         </section>
       )}
     </aside>

@@ -4,6 +4,7 @@ import { addDays, marksOn, spansOf, toDate, weekSegments, type Mark } from '../.
 import { shortDate } from '../../utils/today'
 import { LOCALES } from '../../i18n'
 import { getCalendarText } from '../../i18n/calendar'
+import { schoolEventName, type SchoolEvent } from '../../utils/schoolCalendar'
 import type { ChecklistItem, ViewLang } from '../../types'
 
 interface Props {
@@ -13,15 +14,18 @@ interface Props {
   items: ChecklistItem[]
   done: Record<string, boolean>
   visaExpiry?: string
+  schoolEvents: SchoolEvent[] // 학교 학사일정 (학부생만, 아니면 빈 목록)
   onOpen: (id: string) => void
 }
 
 // 주 보기: 위에 이번 주에 걸친 기간 막대, 아래에 날짜별 마감·알림 카드
-export default function WeekView({ lang, weekStart, today, items, done, visaExpiry, onOpen }: Props) {
+export default function WeekView({ lang, weekStart, today, items, done, visaExpiry, schoolEvents, onOpen }: Props) {
   const C = getCalendarText(lang)
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
   const segs = weekSegments(spansOf(items), days)
   const lanes = segs.reduce((n, s) => Math.max(n, s.lane + 1), 0)
+  const school = weekSegments(schoolEvents, days)
+  const schoolLanes = school.reduce((n, s) => Math.max(n, s.lane + 1), 0)
   const weekday = new Intl.DateTimeFormat(LOCALES[lang], { weekday: 'short' })
 
   return (
@@ -40,8 +44,8 @@ export default function WeekView({ lang, weekStart, today, items, done, visaExpi
       </div>
 
       {/* 기간 막대 */}
-      {lanes > 0 && (
-        <div className="grid shrink-0 gap-y-1.5 border-b border-line p-2 lg:grid-cols-7" style={{ gridTemplateRows: `repeat(${lanes}, auto)` }}>
+      {lanes + schoolLanes > 0 && (
+        <div className="grid shrink-0 gap-y-1.5 border-b border-line p-2 lg:grid-cols-7" style={{ gridTemplateRows: `repeat(${lanes + schoolLanes}, auto)` }}>
           {segs.map((s) => (
             <button
               key={s.item.id}
@@ -54,6 +58,16 @@ export default function WeekView({ lang, weekStart, today, items, done, visaExpi
             >
               {s.item.short ?? s.item.text} · {shortDate(s.start)} ~ {shortDate(s.end)}
             </button>
+          ))}
+          {/* 학교 학사일정: 할 일 막대 아래 회색 */}
+          {school.map((s) => (
+            <p
+              key={s.id}
+              style={{ gridColumn: `${s.from + 1} / ${s.to + 2}`, gridRow: lanes + s.lane + 1 }}
+              className="truncate rounded-sm border-l-[3px] border-gray-300 bg-gray-100 px-2 py-1 text-[11px] font-semibold text-gray-500 max-lg:!col-auto max-lg:!row-auto"
+            >
+              {schoolEventName(s, lang)} · {s.start === s.end ? shortDate(s.start) : `${shortDate(s.start)} ~ ${shortDate(s.end)}`}
+            </p>
           ))}
         </div>
       )}

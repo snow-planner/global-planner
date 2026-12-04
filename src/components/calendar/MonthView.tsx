@@ -3,6 +3,7 @@ import { CAT } from './colors'
 import { marksOn, monthWeeks, spansOf, toDate, weekSegments, type Mark } from '../../utils/calendar'
 import { LOCALES } from '../../i18n'
 import { getCalendarText } from '../../i18n/calendar'
+import { schoolEventName, type SchoolEvent } from '../../utils/schoolCalendar'
 import type { ChecklistItem, ViewLang } from '../../types'
 
 interface Props {
@@ -13,14 +14,16 @@ interface Props {
   items: ChecklistItem[]
   done: Record<string, boolean>
   visaExpiry?: string
+  schoolEvents: SchoolEvent[] // 학교 학사일정 (학부생만, 아니면 빈 목록)
   onSelect: (day: string) => void
   onOpen: (id: string) => void
 }
 
 const BAR_H = 20 // 막대 한 줄 높이(px)
+const SCHOOL_H = 16 // 학교 일정 막대 높이(px)
 
 // 월 보기: 기간 막대(시작일~마감일) + 날짜별 마감·알림 칩
-export default function MonthView({ lang, monthStart, today, selected, items, done, visaExpiry, onSelect, onOpen }: Props) {
+export default function MonthView({ lang, monthStart, today, selected, items, done, visaExpiry, schoolEvents, onSelect, onOpen }: Props) {
   const C = getCalendarText(lang)
   const weeks = monthWeeks(monthStart)
   const spans = spansOf(items)
@@ -41,11 +44,13 @@ export default function MonthView({ lang, monthStart, today, selected, items, do
       {weeks.map((days) => {
         const segs = weekSegments(spans, days)
         const lanes = segs.reduce((n, s) => Math.max(n, s.lane + 1), 0)
+        const school = weekSegments(schoolEvents, days)
+        const schoolLanes = school.reduce((n, s) => Math.max(n, s.lane + 1), 0)
         return (
           <div
             key={days[0]}
             className="grid flex-1 grid-cols-7 border-b border-line last:border-b-0"
-            style={{ gridTemplateRows: `30px repeat(${lanes}, ${BAR_H + 2}px) minmax(24px, 1fr)` }}
+            style={{ gridTemplateRows: `30px repeat(${lanes}, ${BAR_H + 2}px) repeat(${schoolLanes}, ${SCHOOL_H + 2}px) minmax(24px, 1fr)` }}
           >
             {/* 날짜 칸 (누르면 오른쪽에 그날 일정) */}
             {days.map((d, i) => {
@@ -58,7 +63,7 @@ export default function MonthView({ lang, monthStart, today, selected, items, do
                   aria-label={dayLabel.format(toDate(d))}
                   aria-pressed={selected === d}
                   style={{ gridColumn: i + 1, gridRow: '1 / -1' }}
-                    className={`flex min-h-16 cursor-pointer items-start justify-start border-r border-line p-1 last:border-r-0 lg:min-h-[76px] ${
+                  className={`flex min-h-16 cursor-pointer items-start justify-start border-r border-line p-1 last:border-r-0 lg:min-h-[76px] ${
                     out ? 'bg-surface/60' : 'bg-white hover:bg-surface/50'
                   }`}
                 >
@@ -88,6 +93,18 @@ export default function MonthView({ lang, monthStart, today, selected, items, do
               </button>
             ))}
 
+            {/* 학교 학사일정: 할 일 막대 아래 회색 (누르면 그 날짜가 골라져요) */}
+            {school.map((s) => (
+              <div
+                key={`${s.id}-${days[0]}`}
+                title={schoolEventName(s, lang)}
+                style={{ gridColumn: `${s.from + 1} / ${s.to + 2}`, gridRow: lanes + s.lane + 2, height: SCHOOL_H }}
+                className="pointer-events-none z-10 mx-0.5 truncate rounded-sm border-l-[3px] border-gray-300 bg-gray-100 px-1.5 text-[10px] font-semibold leading-[16px] text-gray-500"
+              >
+                {s.head || s.from === 0 ? schoolEventName(s, lang) : ''}
+              </div>
+            ))}
+
             {/* 고른 날짜 테두리: 막대보다 위에 그림 */}
             {days.includes(selected) && (
               <div
@@ -102,7 +119,7 @@ export default function MonthView({ lang, monthStart, today, selected, items, do
               const marks = marksOn(d, items, done, visaExpiry)
               if (!marks.length) return null
               return (
-                <div key={`m-${d}`} style={{ gridColumn: i + 1, gridRow: lanes + 2 }} className="z-10 flex flex-col gap-0.5 self-start px-1 pb-1.5">
+                <div key={`m-${d}`} style={{ gridColumn: i + 1, gridRow: lanes + schoolLanes + 2 }} className="z-10 flex flex-col gap-0.5 self-start px-1 pb-1.5">
                   {marks.map((m, k) => (
                     <Chip key={k} mark={m} onOpen={onOpen} labels={C} />
                   ))}

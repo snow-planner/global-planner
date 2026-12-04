@@ -59,14 +59,14 @@ export function spansOf(items: ChecklistItem[]): Span[] {
     .map((i) => ({ item: i, start: i.startDate as string, end: i.dueDate as string }))
 }
 
-// 한 줄(주)에 걸치는 막대를 겹치지 않게 층(lane)으로 나눠요
-export interface Segment extends Span {
+// 한 줄(주)에 걸치는 막대를 겹치지 않게 층(lane)으로 나눠요 (할 일 막대 · 학교 일정 막대 둘 다 써요)
+export type Segment<T extends { start: string; end: string } = Span> = T & {
   from: number // 0~6 칸
   to: number
   lane: number
   head: boolean // 이 줄에서 시작하는지 (이름을 붙일지)
 }
-export function weekSegments(spans: Span[], days: string[]): Segment[] {
+export function weekSegments<T extends { start: string; end: string }>(spans: T[], days: string[]): Segment<T>[] {
   const first = days[0]
   const last = days[days.length - 1]
   const lanes: number[] = [] // 층마다 마지막으로 쓴 칸

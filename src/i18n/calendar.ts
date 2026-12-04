@@ -17,6 +17,8 @@ export interface CalendarText {
   alert7: string
   alert1: string
   visaExpiry: string
+  school: string // 학교 학사일정 (범례 · 날짜 패널 제목)
+  schoolLink: string
   todayLine: (date: string) => string
   panel: {
     fromToday: (n: number) => string
@@ -45,6 +47,8 @@ const ko: CalendarText = {
   alert7: '7일 전 알림',
   alert1: '1일 전 알림',
   visaExpiry: '비자 만료',
+  school: '학교 학사일정',
+  schoolLink: '학사일정 전체 보기',
   todayLine: (d) => `오늘 ${d}`,
   panel: {
     fromToday: (n) => (n > 0 ? `오늘부터 ${n}일 남았어요` : `${-n}일 지났어요`),
@@ -73,6 +77,8 @@ const en: CalendarText = {
   alert7: '7-day reminder',
   alert1: '1-day reminder',
   visaExpiry: 'Visa expires',
+  school: 'School calendar',
+  schoolLink: 'See full academic calendar',
   todayLine: (d) => `Today ${d}`,
   panel: {
     fromToday: (n) => (n > 0 ? `${n} days from today` : `${-n} days ago`),
@@ -101,6 +107,8 @@ const zh: CalendarText = {
   alert7: '提前 7 天提醒',
   alert1: '提前 1 天提醒',
   visaExpiry: '签证到期',
+  school: '学校学事日程',
+  schoolLink: '查看完整学事日程',
   todayLine: (d) => `今天 ${d}`,
   panel: {
     fromToday: (n) => (n > 0 ? `距今天还有 ${n} 天` : `已过 ${-n} 天`),
@@ -129,6 +137,8 @@ const vi: CalendarText = {
   alert7: 'Nhắc trước 7 ngày',
   alert1: 'Nhắc trước 1 ngày',
   visaExpiry: 'Visa hết hạn',
+  school: 'Lịch học vụ của trường',
+  schoolLink: 'Xem toàn bộ lịch học vụ',
   todayLine: (d) => `Hôm nay ${d}`,
   panel: {
     fromToday: (n) => (n > 0 ? `Còn ${n} ngày nữa` : `Đã qua ${-n} ngày`),
@@ -157,6 +167,8 @@ const mn: CalendarText = {
   alert7: '7 хоногийн өмнөх сануулга',
   alert1: '1 хоногийн өмнөх сануулга',
   visaExpiry: 'Виз дуусна',
+  school: 'Сургуулийн хуанли',
+  schoolLink: 'Бүтэн хуанли харах',
   todayLine: (d) => `Өнөөдөр ${d}`,
   panel: {
     fromToday: (n) => (n > 0 ? `${n} хоногийн дараа` : `${-n} хоногийн өмнө`),

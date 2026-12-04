@@ -11,6 +11,7 @@ import { addDays, addMonths, halfYearStart, startOfWeek, toDate } from '../utils
 import { shortDate, todayString } from '../utils/today'
 import { LOCALES, messages } from '../i18n'
 import { getCalendarText, type CalendarView } from '../i18n/calendar'
+import { schoolEventsFor } from '../utils/schoolCalendar'
 
 const VIEWS: CalendarView[] = ['month', 'week', 'semester']
 
@@ -22,6 +23,7 @@ export default function CalendarPage() {
   const navigate = useNavigate()
   const today = todayString()
   const visaExpiry = conditions.visa === 'd2' && conditions.visaExpiry ? conditions.visaExpiry : undefined
+  const schoolEvents = schoolEventsFor(conditions.status)
 
   const [view, setView] = useState<CalendarView>('month')
   const [anchor, setAnchor] = useState(today) // 지금 보고 있는 날짜 (이전·다음으로 이동)
@@ -119,6 +121,12 @@ export default function CalendarPage() {
                 {groups[c].title}
               </span>
             ))}
+           {view !== 'semester' && schoolEvents.length > 0 && (
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-gray-300" />
+                {C.school}
+              </span>
+            )}
             <span className="text-gray-400">· {view === 'semester' ? C.undated : C.legend}</span>
           </div>
 
@@ -135,11 +143,12 @@ export default function CalendarPage() {
                 items={items}
                 done={done}
                 visaExpiry={visaExpiry}
+                schoolEvents={schoolEvents}
                 onSelect={setSelected}
                 onOpen={open}
               />
             ) : view === 'week' ? (
-              <WeekView lang={lang} weekStart={weekStart} today={today} items={items} done={done} visaExpiry={visaExpiry} onOpen={open} />
+            <WeekView lang={lang} weekStart={weekStart} today={today} items={items} done={done} visaExpiry={visaExpiry} schoolEvents={schoolEvents} onOpen={open} /> 
             ) : (
               <SemesterView lang={lang} start={semStart} today={today} items={items} done={done} visaExpiry={visaExpiry} onOpen={open} />
             )}
@@ -150,7 +159,7 @@ export default function CalendarPage() {
 
         {view === 'month' && ready && (
           <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto">
-            <DayPanel lang={lang} day={selected} today={today} items={items} done={done} visaExpiry={visaExpiry} />
+            <DayPanel lang={lang} day={selected} today={today} items={items} done={done} visaExpiry={visaExpiry} schoolEvents={schoolEvents} />
             {undatedList && <div className="rounded-2xl border border-line bg-white p-5">{undatedList}</div>}
           </div>
         )}
