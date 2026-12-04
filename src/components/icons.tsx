@@ -50,6 +50,13 @@ export const PassportIcon = (p: IconProps) => (
   </svg>
 )
 
+// 고정 핀
+export const PinIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" />
+  </svg>
+)
+
 export const ChatIcon = (p: IconProps) => (
   <svg {...base} {...p}>
     <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />

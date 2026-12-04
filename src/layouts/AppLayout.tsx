@@ -9,14 +9,14 @@ import { useHtmlLang } from '../hooks/useHtmlLang'
 import { getDday } from '../utils/dday'
 import { withOfficialDates } from '../utils/officialDates'
 import { byDeadline, isOverdue } from '../utils/deadline'
-import { isDone, setStatus, type ProgressMap } from '../utils/progress'
+import { isDone, setStatus, toggleStep, type ProgressMap } from '../utils/progress'
 import { getPlan, type PlanSource } from '../services/planner'
 import type { PushItem } from '../services/push'
 import { defaultChecklistDone, defaultConditions, ROUTES, STORAGE_KEYS } from '../constants'
 import { getDashboardText } from '../i18n/dashboard'
 import { getNavText, type PageKey } from '../i18n/nav'
 import type { PlannerContext } from '../hooks/usePlanner'
-import type { ChatAction, ChecklistItem, Conditions, Plan, Tab, ViewLang } from '../types'
+import type { ChatAction, ChecklistItem, Conditions, Plan, Tab, TaskStatus, ViewLang } from '../types'
 
 const LOADING_CHECKLIST_KEY = 'snow-planner:checklist:loading'
 
@@ -76,6 +76,8 @@ export default function AppLayout() {
   const stepCount = (id: string) => items.find((i) => i.id === id)?.steps?.length ?? 0
   // 체크하면 완료, 다시 누르면 할 일로
   const toggle = (id: string) => setProgress((prev) => setStatus(prev, id, isDone(prev, id) ? 'todo' : 'done', stepCount(id)))
+  const moveTask = (id: string, status: TaskStatus) => setProgress((prev) => setStatus(prev, id, status, stepCount(id)))
+  const toggleTaskStep = (id: string, index: number) => setProgress((prev) => toggleStep(prev, id, index, stepCount(id)))
   const upcoming = items.filter((i) => !done[i.id] && !isOverdue(i)).sort(byDeadline)
 
   const D = getDashboardText(lang)
@@ -134,6 +136,8 @@ export default function AppLayout() {
     setProgress,
     done,
     toggle,
+    moveTask,
+    toggleTaskStep,
     upcoming,
     pushItems,
     tab,

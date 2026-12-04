@@ -2,7 +2,7 @@ import { useOutletContext } from 'react-router-dom'
 import type { ProgressMap } from '../utils/progress'
 import type { PlanSource } from '../services/planner'
 import type { PushItem } from '../services/push'
-import type { ChatAction, ChecklistItem, Conditions, Plan, Tab, ViewLang } from '../types'
+import type { ChatAction, ChecklistItem, Conditions, Plan, Tab, TaskStatus, ViewLang } from '../types'
 
 // 각 화면(홈·캘린더·할 일·질문하기)이 같이 쓰는 값
 export interface PlannerContext {
@@ -16,6 +16,8 @@ export interface PlannerContext {
   setProgress: (next: ProgressMap | ((prev: ProgressMap) => ProgressMap)) => void
   done: Record<string, boolean>
   toggle: (id: string) => void
+  moveTask: (id: string, status: TaskStatus) => void // 칸반에서 옮기기
+  toggleTaskStep: (id: string, index: number) => void // 상세에서 단계 체크
   upcoming: ChecklistItem[] // 아직 안 한 할 일, 마감 가까운 순
   pushItems: PushItem[]
   tab: Tab
