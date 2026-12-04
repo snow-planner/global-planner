@@ -24,7 +24,7 @@ interface Props {
   onToggle: (id: string) => void
   askedId: string | null // 지금 채팅에서 물어본 항목 (강조 표시)
   onAsk: (item: ChecklistItem) => void
-  onClose: () => void
+  onClose?: () => void
   pushItems: PushItem[] // 마감 알림 대상 (마감일이 있는 할 일)
   previewItem: ChecklistItem | null // 테스트 알림 미리보기에 쓸 가장 급한 할 일
 }
@@ -159,7 +159,7 @@ export default function ChecklistPanel({ lang, ready, items, done, onToggle, ask
       </div>
 
       <div className="shrink-0 px-6 pb-6">
-        <Link to={ROUTES.plan} className="flex h-11 items-center justify-center rounded-[10px] bg-surface text-[13px] font-semibold text-brand hover:bg-brand-soft">
+        <Link to={ROUTES.calendar} className="flex h-11 items-center justify-center rounded-[10px] bg-surface text-[13px] font-semibold text-brand hover:bg-brand-soft">
           {D.viewPlan}
         </Link>
       </div>

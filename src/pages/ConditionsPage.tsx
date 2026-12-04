@@ -30,7 +30,7 @@ export default function ConditionsPage() {
   )
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="fixed inset-0 flex overflow-hidden">
       <aside className="hidden w-[400px] shrink-0 flex-col overflow-y-auto bg-brand px-12 py-12 text-white lg:flex xl:w-[440px] short:px-10 short:py-8">
         <div className="flex items-center gap-3">
           <SnowMark size={44} inverted />
@@ -88,7 +88,7 @@ export default function ConditionsPage() {
           <div className="mx-auto flex w-full max-w-[760px] items-center justify-between gap-4">
             <p className="hidden text-sm text-gray-500 sm:block">{T.changeLater}</p>
             <Link
-              to={ROUTES.plan}
+              to={ROUTES.home}
               className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 text-[15px] font-bold text-white hover:bg-brand-dark sm:w-auto"
             >
               {T.submit}

@@ -1,18 +1,21 @@
+import type { QuickLinkKey } from './i18n/home'
+import type { ProgressMap } from './utils/progress'
 import type { Conditions, Lang, Term, YearMonth } from './types'
 
-// 화면 주소 (세 대시보드 주소는 오른쪽 패널만 달라요)
+// 화면 주소
 export const ROUTES = {
-  home: '/',
+  start: '/', // 처음 조건 입력
+  home: '/home',
+  calendar: '/calendar',
+  tasks: '/tasks',
   chat: '/chat',
-  plan: '/plan',
-  checklist: '/checklist',
+  // 예전 주소 (이미 보낸 알림·홈 화면 앱 링크가 깨지지 않게 새 주소로 보내요)
+  oldPlan: '/plan',
+  oldChecklist: '/checklist',
 } as const
 
 // 비자 연장은 만료일 몇 개월 전부터 신청할 수 있는지
 export const VISA_APPLY_MONTHS_BEFORE = 4
-
-// 이 너비부터 패널을 채팅 옆에 띄워요 (Tailwind xl과 같아야 함)
-export const PANEL_INLINE_MIN_WIDTH = 1280
 
 // 챗봇에 보내는 최근 대화 개수 (서버는 최대 30개까지 받아요)
 export const CHAT_HISTORY_LIMIT = 20
@@ -45,7 +48,7 @@ export const defaultConditions: Conditions = {
   visaExpiry: '', // 비어 있으면 D-day를 숨기고 챗봇에도 안 보내요
 }
 
-export const defaultChecklistDone: Record<string, boolean> = {}
+export const defaultChecklistDone: ProgressMap = {}
 
 // 언어 선택 목록 (조건 입력 · 상단바에서 같이 써요)
 export const LANG_OPTIONS: { value: Lang; label: string }[] = [
@@ -84,6 +87,16 @@ export const TASK_LINKS: { match: string; url: string }[] = [
   { match: '한국생활법령교육', url: SNOWBOARD_REQUIRED_EDU },
   { match: '성폭력예방교육', url: SNOWBOARD_REQUIRED_EDU },
   { match: '필수교육', url: SNOWBOARD_REQUIRED_EDU },
+]
+
+// 홈 "자주 가는 곳": 지식자료에 나온 주소만 써요 (포털·학사일정·수강신청·시간표는 지식자료에 주소가 없어서 아직 뺐어요)
+export const QUICK_LINKS: { key: QuickLinkKey; url: string }[] = [
+  { key: 'snowboard', url: SNOWBOARD_REQUIRED_EDU },
+  { key: 'visa', url: `${ISS}/visa/visa-extension.do` },
+  { key: 'credits', url: `${ISS}/academics/required-credits.do` },
+  { key: 'courses', url: `${ISS}/academics/mandatory-course.do` },
+  { key: 'topik', url: `${ISS}/academics/regarding-topics.do` },
+  { key: 'scholarship', url: `${ISS}/campus-life/department.do` },
 ]
 
 // 링크는 이 도메인일 때만 열어요 (AI가 만든 엉뚱한 주소 차단)

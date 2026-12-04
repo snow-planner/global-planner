@@ -10,20 +10,22 @@ interface Props {
   lang: ViewLang
   onLangChange: (lang: ViewLang) => void
   dday: ReturnType<typeof getDday> | null
+  title: string
+  sub: string
 }
 
-export default function Topbar({ lang, onLangChange, dday }: Props) {
+export default function Topbar({ lang, onLangChange, dday, title, sub }: Props) {
   const D = getDashboardText(lang)
   const L = messages[lang].planner
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-white px-4 lg:h-[72px] lg:px-8">
-      <Link to={ROUTES.chat} aria-label={D.brand} className="lg:hidden">
+      <Link to={ROUTES.home} aria-label={D.brand} className="lg:hidden">
         <SnowMark size={28} />
       </Link>
       <div className="flex min-w-0 flex-1 items-baseline gap-4">
-        <h1 className="shrink-0 text-lg font-bold lg:text-xl">{D.chatTitle}</h1>
-        <p className="hidden truncate text-[13px] text-gray-500 md:block">{D.chatSub}</p>
+        <h1 className="sr-only text-lg font-bold sm:not-sr-only sm:shrink-0 lg:text-xl">{title}</h1>
+        <p className="hidden truncate text-[13px] text-gray-500 md:block">{sub}</p>
       </div>
 
       {dday && (

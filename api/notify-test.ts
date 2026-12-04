@@ -27,7 +27,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     await fb.messaging.send({
       token,
-      data: { ...message, url: '/checklist' },
+      data: { ...message, url: '/tasks' },
       webpush: { headers: { Urgency: 'high', TTL: '3600' } },
     })
     return res.status(200).json({ ok: true })

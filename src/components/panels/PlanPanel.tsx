@@ -13,7 +13,7 @@ interface Props {
   tab: Tab
   onTab: (tab: Tab) => void
   updated: boolean
-  onClose: () => void
+  onClose?: () => void
 }
 
 // 같은 시기(when)끼리 묶어서 타임라인으로 보여줘요

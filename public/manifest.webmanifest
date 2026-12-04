@@ -2,7 +2,7 @@
   "name": "SNOW Global Planner",
   "short_name": "SNOW Planner",
   "description": "숙명여대 외국인 유학생 학기 플래너",
-  "start_url": "/chat",
+  "start_url": "/home",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
