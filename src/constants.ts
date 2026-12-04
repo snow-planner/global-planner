@@ -1,19 +1,20 @@
 import type { ProgressMap } from './utils/progress'
 import type { Conditions, Lang, Term, YearMonth } from './types'
 
-// 화면 주소 (세 대시보드 주소는 오른쪽 패널만 달라요)
+// 화면 주소
 export const ROUTES = {
-  home: '/',
+  start: '/', // 처음 조건 입력
+  home: '/home',
+  calendar: '/calendar',
+  tasks: '/tasks',
   chat: '/chat',
-  plan: '/plan',
-  checklist: '/checklist',
+  // 예전 주소 (이미 보낸 알림·홈 화면 앱 링크가 깨지지 않게 새 주소로 보내요)
+  oldPlan: '/plan',
+  oldChecklist: '/checklist',
 } as const
 
 // 비자 연장은 만료일 몇 개월 전부터 신청할 수 있는지
 export const VISA_APPLY_MONTHS_BEFORE = 4
-
-// 이 너비부터 패널을 채팅 옆에 띄워요 (Tailwind xl과 같아야 함)
-export const PANEL_INLINE_MIN_WIDTH = 1280
 
 // 챗봇에 보내는 최근 대화 개수 (서버는 최대 30개까지 받아요)
 export const CHAT_HISTORY_LIMIT = 20

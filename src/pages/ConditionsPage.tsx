@@ -88,7 +88,7 @@ export default function ConditionsPage() {
           <div className="mx-auto flex w-full max-w-[760px] items-center justify-between gap-4">
             <p className="hidden text-sm text-gray-500 sm:block">{T.changeLater}</p>
             <Link
-              to={ROUTES.plan}
+              to={ROUTES.home}
               className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 text-[15px] font-bold text-white hover:bg-brand-dark sm:w-auto"
             >
               {T.submit}

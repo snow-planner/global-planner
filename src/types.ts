@@ -13,8 +13,6 @@ export interface YearMonth {
   month: number // 1~12
 }
 
-export type Panel = 'plan' | 'checklist' | null // 오른쪽에 열린 패널 (null이면 채팅만)
-
 export interface Conditions {
   lang: Lang
   status: 'ug' | 'grad' | 'exchange' | 'lang'

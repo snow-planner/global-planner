@@ -73,8 +73,8 @@ export default function ChatPanel({ lang, summary, chips, conditions, onAction, 
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
 
-  // "물어보기"로 새 질문이 들어오면 입력창에 채워요 (렌더 중에 상태를 맞추는 방식, useLocalStorage와 같은 패턴)
-  const [prefillId, setPrefillId] = useState(prefill?.id ?? 0)
+  // 질문하기 화면이 새로 열릴 때도 채워지도록 0부터 시작
+  const [prefillId, setPrefillId] = useState(0)
   if (prefill && prefill.id !== prefillId) {
     setPrefillId(prefill.id)
     setDraft(prefill.text)
