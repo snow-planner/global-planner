@@ -7,6 +7,7 @@ import { LOCALES, messages } from '../../i18n'
 import { getCalendarText } from '../../i18n/calendar'
 import { ACADEMIC_CALENDAR_URL, schoolEventName, schoolEventsOn, type SchoolEvent } from '../../utils/schoolCalendar'
 import type { ChecklistItem, ViewLang } from '../../types'
+import { dateFormat } from '../../i18n/dateFormat'
 
 interface Props {
   lang: ViewLang
@@ -22,7 +23,7 @@ interface Props {
 export default function DayPanel({ lang, day, today, items, done, visaExpiry, schoolEvents }: Props) {
   const C = getCalendarText(lang)
   const groups = messages[lang].checklist.groups
-  const title = new Intl.DateTimeFormat(LOCALES[lang], { month: 'long', day: 'numeric', weekday: 'short' }).format(toDate(day))
+  const title = dateFormat(LOCALES[lang], { month: 'long', day: 'numeric', weekday: 'short' }).format(toDate(day))
   const n = diffDays(today, day)
   const marks = marksOn(day, items, done, visaExpiry)
   const dues = marks.flatMap((m) => (m.kind === 'due' ? [m.item] : []))

@@ -1,5 +1,5 @@
 // 할 일(칸반 · 상세) 화면 문구
-// 기계 번역 초안: 원어민 검토 필요 · 미얀마어(my)는 아직 없어서 영어로 보여 줘요
+// 기계 번역 초안: 원어민 검토 필요
 import type { TaskStatus, ViewLang } from '../types'
 
 export interface TasksText {
@@ -170,8 +170,36 @@ const mn: TasksText = {
   },
 }
 
-const texts: Partial<Record<ViewLang, TasksText>> = { ko, en, zh, vi, mn }
+const my: TasksText = {
+  cols: { todo: 'လုပ်ရန်', doing: 'လုပ်နေဆဲ', done: 'ပြီးပြီ' },
+  empty: { todo: 'လုပ်ရန် မကျန်တော့ပါ', doing: 'လုပ်နေဆဲ မရှိပါ', done: 'ပြီးသည့်အရာ မရှိသေးပါ' },
+  pinned: 'ပင်ထိုးထားသည် · မဖြစ်မနေ လုပ်ရန်',
+  pinnedNote: 'အမြဲ ပြထားသည်',
+  next: (s) => `နောက်တစ်ဆင့်: ${s}`,
+  open: 'အသေးစိတ် ကြည့်ရန်',
+  stepsDone: (d, t) => `${d}/${t} ပြီး`,
+  left: 'ကျန်',
+  noDate: 'ရက်စွဲ မသတ်မှတ်ရသေးပါ',
+  doneLabel: 'ပြီးပြီ',
+  footer: 'ကတ်ကို ဆွဲရွှေ့၍ အခြေအနေ ပြောင်းနိုင်သည် — နောက်ဆုံးရက် သတိပေးချက်လည်း လိုက်ပြောင်းမည် · ပြီးသည့်အရာများကို သတိမပေးပါ',
+  footerMobile: 'ကတ်ကို နှိပ်၍ အဆင့်များ စစ်ဆေးရန် သို့မဟုတ် အခြေအနေ ပြောင်းရန် · ပြီးသည့်အရာများကို သတိမပေးပါ',
+  detail: {
+    title: 'လုပ်ရန် အသေးစိတ်',
+    progress: 'တိုးတက်မှု',
+    stepsDone: (d, t) => `အဆင့် ${t} ဆင့်အနက် ${d} ဆင့် ပြီးပါပြီ`,
+    nextLabel: 'နောက်တစ်ဆင့်',
+    markStep: 'ပြီးကြောင်း မှတ်ရန်',
+    unmarkStep: 'ပြန်ဖျက်ရန်',
+    stepAria: (n, s) => `အဆင့် ${n}: ${s}`,
+    noSteps: 'ဤလုပ်ရန်အတွက် အဆင့်များ မရှိသေးပါ။ တာဝန်ခံ ဌာနတွင် လုပ်ထုံးလုပ်နည်းကို အတည်ပြုပါ။',
+    aiNote: 'AI က ကျောင်း၏ အချက်အလက်များမှ ဤအဆင့်များကို စီစဉ်ထားသည်။ တာဝန်ခံ ဌာနတွင် အတည်ပြုပါ။',
+    status: 'အခြေအနေ',
+    go: 'ဖွင့်ရန်',
+  },
+}
+
+const texts: Record<ViewLang, TasksText> = { ko, en, zh, vi, my, mn }
 
 export function getTasksText(lang: ViewLang): TasksText {
-  return texts[lang] ?? en
+  return texts[lang]
 }

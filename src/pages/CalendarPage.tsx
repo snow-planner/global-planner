@@ -12,6 +12,7 @@ import { shortDate, todayString } from '../utils/today'
 import { LOCALES, messages } from '../i18n'
 import { getCalendarText, type CalendarView } from '../i18n/calendar'
 import { schoolEventsFor } from '../utils/schoolCalendar'
+import { dateFormat } from '../i18n/dateFormat'
 
 const VIEWS: CalendarView[] = ['month', 'week', 'semester']
 
@@ -69,7 +70,7 @@ export default function CalendarPage() {
 
   const title =
     view === 'month'
-      ? new Intl.DateTimeFormat(LOCALES[lang], { year: 'numeric', month: 'long' }).format(toDate(monthStart))
+      ? dateFormat(LOCALES[lang], { year: 'numeric', month: 'long' }).format(toDate(monthStart))
       : view === 'week'
         ? `${shortDate(weekStart)} ~ ${shortDate(addDays(weekStart, 6))}`
         : `${toDate(semStart).getFullYear()}.${toDate(semStart).getMonth() + 1} ~ ${toDate(addMonths(semStart, 5)).getFullYear()}.${toDate(addMonths(semStart, 5)).getMonth() + 1}`
