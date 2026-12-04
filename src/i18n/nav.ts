@@ -1,5 +1,5 @@
 // 새 메뉴 구조(홈 / 캘린더 / 할 일 / 질문하기 / 내 조건)에서 쓰는 문구
-// 기계 번역 초안: 원어민 검토 필요 · 미얀마어(my)는 아직 없어서 영어로 보여 줘요
+// 기계 번역 초안: 원어민 검토 필요
 import type { ViewLang } from '../types'
 
 export type PageKey = 'home' | 'calendar' | 'tasks' | 'chat'
@@ -77,8 +77,21 @@ const mn: NavText = {
   seeAll: 'Бүгдийг харах',
 }
 
-const texts: Partial<Record<ViewLang, NavText>> = { ko, en, zh, vi, mn }
+const my: NavText = {
+  nav: { home: 'ပင်မ', calendar: 'ပြက္ခဒိန်', tasks: 'လုပ်ရန်များ', chat: 'မေးရန်', conditions: 'ကျွန်ုပ်၏ အချက်အလက်' },
+  pages: {
+    home: { title: 'ပင်မ', sub: 'ယခု လုပ်ရမည့်အရာနှင့် လာမည့် အစီအစဉ်' },
+    calendar: { title: 'ပြက္ခဒိန်', sub: 'စာသင်နှစ်ဝက်ကို တစ်ချက်တည်းဖြင့် ကြည့်ရန်' },
+    tasks: { title: 'လုပ်ရန်များ', sub: 'လုပ်ရန် · လုပ်နေဆဲ · ပြီးပြီ' },
+    chat: { title: 'မေးရန်', sub: 'သင့်ဘာသာစကားဖြင့် မေးပါ' },
+  },
+  upcoming: 'လာမည့် အစီအစဉ်',
+  noUpcoming: 'နီးကပ်နေသော နောက်ဆုံးရက် မရှိပါ',
+  seeAll: 'အားလုံး ကြည့်ရန်',
+}
+
+const texts: Record<ViewLang, NavText> = { ko, en, zh, vi, my, mn }
 
 export function getNavText(lang: ViewLang): NavText {
-  return texts[lang] ?? en
+  return texts[lang]
 }

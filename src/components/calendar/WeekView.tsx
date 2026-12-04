@@ -6,6 +6,7 @@ import { LOCALES } from '../../i18n'
 import { getCalendarText } from '../../i18n/calendar'
 import { schoolEventName, type SchoolEvent } from '../../utils/schoolCalendar'
 import type { ChecklistItem, ViewLang } from '../../types'
+import { dateFormat } from '../../i18n/dateFormat'
 
 interface Props {
   lang: ViewLang
@@ -26,7 +27,7 @@ export default function WeekView({ lang, weekStart, today, items, done, visaExpi
   const lanes = segs.reduce((n, s) => Math.max(n, s.lane + 1), 0)
   const school = weekSegments(schoolEvents, days)
   const schoolLanes = school.reduce((n, s) => Math.max(n, s.lane + 1), 0)
-  const weekday = new Intl.DateTimeFormat(LOCALES[lang], { weekday: 'short' })
+  const weekday = dateFormat(LOCALES[lang], { weekday: 'short' })
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line">

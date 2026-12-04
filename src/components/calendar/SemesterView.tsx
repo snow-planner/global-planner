@@ -5,6 +5,7 @@ import { LOCALES, messages } from '../../i18n'
 import { getCalendarText } from '../../i18n/calendar'
 import { getDashboardText } from '../../i18n/dashboard'
 import type { ChecklistItem, ViewLang } from '../../types'
+import { dateFormat } from '../../i18n/dateFormat'
 
 interface Props {
   lang: ViewLang
@@ -28,7 +29,7 @@ export default function SemesterView({ lang, start, today, items, done, visaExpi
   const pct = (d: string) => Math.min(100, Math.max(0, (diffDays(start, d) / total) * 100))
   const inRange = (d: string) => d >= start && d < end
   const months = Array.from({ length: MONTHS }, (_, i) => addMonths(start, i))
-  const monthFmt = new Intl.DateTimeFormat(LOCALES[lang], { month: 'short' })
+  const monthFmt = dateFormat(LOCALES[lang], { month: 'short' })
 
   // 날짜 있는 것부터, 시작일(없으면 마감일) 순
   const rows = [...items].sort((a, b) => (a.startDate ?? a.dueDate ?? '9999').localeCompare(b.startDate ?? b.dueDate ?? '9999'))

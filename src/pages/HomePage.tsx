@@ -9,6 +9,7 @@ import { upcomingEvents } from '../utils/schedule'
 import { todayDate } from '../utils/today'
 import { LOCALES } from '../i18n'
 import { getHomeText } from '../i18n/home'
+import { dateFormat } from '../i18n/dateFormat'
 
 // 홈: 비자 카운트다운 → 지금 할 일 → 다가오는 일정 → 자주 가는 곳
 export default function HomePage() {
@@ -19,7 +20,7 @@ export default function HomePage() {
   const dday = visaExpiry ? getDday(visaExpiry) : null
   const events = upcomingEvents(items, done, visaExpiry)
   const left = items.filter((i) => !done[i.id]).length
-  const today = new Intl.DateTimeFormat(LOCALES[lang], { month: 'long', day: 'numeric', weekday: 'short' }).format(todayDate())
+  const today = dateFormat(LOCALES[lang], { month: 'long', day: 'numeric', weekday: 'short' }).format(todayDate())
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">

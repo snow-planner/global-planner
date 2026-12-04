@@ -1,5 +1,5 @@
 // 홈 화면 문구
-// 기계 번역 초안: 원어민 검토 필요 · 미얀마어(my)는 아직 없어서 영어로 보여 줘요
+// 기계 번역 초안: 원어민 검토 필요
 import type { ViewLang } from '../types'
 
 export interface HomeText {
@@ -228,8 +228,50 @@ const mn: HomeText = {
   },
 }
 
-const texts: Partial<Record<ViewLang, HomeText>> = { ko, en, zh, vi, mn }
+const my: HomeText = {
+  greeting: 'မင်္ဂလာပါ!',
+  basis: (d) => `${d} အခြေအနေ`,
+  remaining: (n) => `လုပ်ရန် ${n} ခု ကျန်ပါသေးသည်`,
+  allClear: 'ယခု လုပ်ရန် မကျန်တော့ပါ',
+  visa: {
+    label: 'D-2 ဗီဇာ သက်တမ်းကုန်ရန်',
+    expires: (d) => `${d} တွင် ကုန်ဆုံးမည်`,
+    prepare: 'သက်တမ်းတိုးရန် ပြင်ဆင်မည်',
+    soon: 'ဗီဇာ သက်တမ်းကုန်ရန် ရက် 30 အတွင်း ကျန်ပါသည်',
+    rule: 'သက်တမ်းမကုန်မီ 4 လ အလိုမှစ၍ လျှောက်နိုင်သည်',
+  },
+  now: 'ယခု လုပ်ရမည့်အရာ',
+  noNow: 'နောက်ဆုံးရက် နီးနေသော လုပ်ရန် မရှိပါ',
+  steps: (d, t) => `အဆင့် ${t} ဆင့်အနက် ${d} ဆင့် ပြီးပါပြီ`,
+  eduWarning: 'မတက်ပါက နောက်စာသင်နှစ်ဝက် ပညာသင်ဆုမှ ဖယ်ထုတ်ခံရမည်',
+  go: 'ဖွင့်ရန်',
+  askPlaceholder: 'သင့်ဘာသာစကားဖြင့် မည်သည့်အရာမဆို မေးနိုင်သည်',
+  askSend: 'မေးခွန်းသို့ ပို့ရန်',
+  schedule: 'လာမည့် အစီအစဉ်',
+  toCalendar: 'ပြက္ခဒိန်',
+  noSchedule: 'အစီအစဉ် မရှိပါ',
+  event: {
+    alert7: (n) => `သတိပေးချက်: ${n} နောက်ဆုံးရက်အထိ ရက် 7 ရက် ကျန်`,
+    alert1: (n) => `သတိပေးချက်: ${n} နောက်ဆုံးရက် မနက်ဖြန်`,
+    due: (n) => `${n} နောက်ဆုံးရက်`,
+    pushMeta: 'နံနက် 9 နာရီ · ဝက်ဘ် အသိပေးချက်',
+    visa: 'D-2 ဗီဇာ သက်တမ်းကုန်ရက်',
+  },
+  links: {
+    title: 'အမြန်လင့်များ',
+    items: {
+      snowboard: { name: 'Snowboard', sub: 'မဖြစ်မနေ တက်ရမည့် သင်တန်း' },
+      visa: { name: 'ဗီဇာ သက်တမ်းတိုး', sub: 'နိုင်ငံခြားကျောင်းသား ဝန်ဆောင်မှုအဖွဲ့' },
+      credits: { name: 'လိုအပ်သော ခရက်ဒစ်', sub: 'ပညာသင်ဆု · ဗီဇာ' },
+      courses: { name: 'မဖြစ်မနေ ဘာသာရပ်များ', sub: 'နိုင်ငံခြားကျောင်းသားများအတွက်' },
+      topik: { name: 'TOPIK', sub: 'စာမေးပွဲ · ရမှတ်' },
+      scholarship: { name: 'ပညာသင်ဆု', sub: 'ဘွဲ့ကြို' },
+    },
+  },
+}
+
+const texts: Record<ViewLang, HomeText> = { ko, en, zh, vi, my, mn }
 
 export function getHomeText(lang: ViewLang): HomeText {
-  return texts[lang] ?? en
+  return texts[lang]
 }

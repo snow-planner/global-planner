@@ -1,5 +1,5 @@
 // 캘린더 화면 문구
-// 기계 번역 초안: 원어민 검토 필요 · 미얀마어(my)는 아직 없어서 영어로 보여 줘요
+// 기계 번역 초안: 원어민 검토 필요
 import type { ViewLang } from '../types'
 
 export type CalendarView = 'month' | 'week' | 'semester'
@@ -184,8 +184,38 @@ const mn: CalendarText = {
   semesterNote: 'Мөр дээр дарж алхам, холбоосыг нээнэ',
 }
 
-const texts: Partial<Record<ViewLang, CalendarText>> = { ko, en, zh, vi, mn }
+const my: CalendarText = {
+  views: { month: 'လ', week: 'အပတ်', semester: 'စာသင်နှစ်ဝက်' },
+  sub: { month: 'နေ့တိုင်း လုပ်ရမည့်အရာကို ကြည့်ရန်', week: 'ဤအပတ်၏ လုပ်ရန်များကို နေ့အလိုက်', semester: 'စာသင်နှစ်ဝက် တစ်ခုလုံးကို ကာလ ဘားများဖြင့်' },
+  today: 'ယနေ့',
+  prev: 'ယခင်',
+  next: 'နောက်',
+  legend: 'ဘား = လျှောက်ထားရမည့် ကာလ · အကွက်ငယ် = နောက်ဆုံးရက် သို့မဟုတ် သတိပေးချက်',
+  confirmed: 'အတည်ပြုပြီး (ကျောင်း ကြေညာချက်)',
+  undated: 'ရက်စွဲ မသတ်မှတ်ရသေး · ကြေညာပြီးမှ ပြမည်',
+  due: 'နောက်ဆုံးရက်',
+  alert7: 'ရက် 7 ရက် သတိပေးချက်',
+  alert1: 'ရက် 1 ရက် သတိပေးချက်',
+  visaExpiry: 'ဗီဇာ သက်တမ်းကုန်ရက်',
+  school: 'ကျောင်း ပြက္ခဒိန်',
+  schoolLink: 'ပညာရေး ပြက္ခဒိန် အပြည့်အစုံ ကြည့်ရန်',
+  todayLine: (d) => `ယနေ့ ${d}`,
+  panel: {
+    fromToday: (n) => (n > 0 ? `ယနေ့မှ ရက် ${n} ရက်အကြာ` : `ရက် ${-n} ရက်က`),
+    isToday: 'ယနေ့',
+    overlaps: 'ဤနေ့ရှိ ကာလများ',
+    alerts: 'သတိပေးချက်များ',
+    alertAt: (d) => `နောက်ဆုံးရက် သတိပေးချက်ကို ${d} နံနက် 9 နာရီတွင် ပို့မည်`,
+    nothing: 'ဤနေ့တွင် အစီအစဉ် မရှိပါ',
+    open: 'အသေးစိတ် ကြည့်ရန်',
+  },
+  undatedTitle: 'ရက်စွဲ မသတ်မှတ်ရသေးပါ',
+  weekNote: 'ဤနေရာတွင် ပြထားသည့်အတိုင်း လုပ်ပါက ဤအပတ်၏ နောက်ဆုံးရက်အားလုံးကို မီပါမည်',
+  semesterNote: 'ဘားကို နှိပ်၍ အဆင့်များနှင့် လင့်များကို ဖွင့်ပါ',
+}
+
+const texts: Record<ViewLang, CalendarText> = { ko, en, zh, vi, my, mn }
 
 export function getCalendarText(lang: ViewLang): CalendarText {
-  return texts[lang] ?? en
+  return texts[lang]
 }

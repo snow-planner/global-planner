@@ -5,6 +5,7 @@ import { formatDate, getDday } from '../../utils/dday'
 import { getHomeText } from '../../i18n/home'
 import { ROUTES } from '../../constants'
 import type { ViewLang } from '../../types'
+import { dateFormat } from '../../i18n/dateFormat'
 
 interface Props {
   lang: ViewLang
@@ -17,7 +18,7 @@ const MAX_EVENTS = 5
 // 홈 오른쪽 "다가오는 일정": 마감일과 알림이 가는 날을 날짜 순으로
 export default function UpcomingSchedule({ lang, ready, events }: Props) {
   const H = getHomeText(lang)
-  const month = new Intl.DateTimeFormat(LOCALES[lang], { month: 'short' })
+  const month = dateFormat(LOCALES[lang], { month: 'short' })
 
   const L = messages[lang].planner
   // 비자 만료일 아래: 지금 연장 신청 가능한지
