@@ -18,7 +18,7 @@ interface Props {
 
 const MONTHS = 6
 
-// 학기 보기(간트): 할 일마다 기간 막대 · 마감만 있으면 마감 표시 · 날짜 없으면 점선
+// 학기 보기(간트): 할 일마다 기간 막대 · 마감만 있으면 마감 표시 · 날짜 없으면 이름 칸에 "날짜 미정"
 export default function SemesterView({ lang, start, today, items, done, visaExpiry, onOpen }: Props) {
   const C = getCalendarText(lang)
   const D = getDashboardText(lang)
@@ -35,12 +35,30 @@ export default function SemesterView({ lang, start, today, items, done, visaExpi
 
   return (
     <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-line">
-      <div className="flex min-h-full min-w-[760px] flex-col">
-        <div className="sticky top-0 z-20 grid shrink-0 grid-cols-[220px_1fr] border-b border-line bg-white">
-          <div />
-          <div className="grid grid-cols-6">
+      <div className="flex min-h-full min-w-[640px] flex-col sm:min-w-[760px]">
+        <div className="sticky top-0 z-30 grid shrink-0 grid-cols-[140px_1fr] border-b border-line bg-white sm:grid-cols-[220px_1fr]">
+          {/* 옆으로 밀어도 이름 칸은 고정 */}
+          <div className="sticky left-0 z-30 bg-white" />
+          <div className="relative grid grid-cols-6">
+            {/* 오늘 · 비자 만료 표시는 머리줄에 (아래 줄과 겹치지 않게) */}
+            {inRange(today) && (
+              <span
+                className="absolute bottom-1 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white"
+                style={{ left: `${pct(today)}%` }}
+              >
+                {C.todayLine(shortDate(today))}
+              </span>
+            )}
+            {visaExpiry && inRange(visaExpiry) && (
+              <span
+                className="absolute bottom-1 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-alert px-2 py-0.5 text-[11px] font-bold text-white"
+                style={{ left: `${pct(visaExpiry)}%` }}
+              >
+                {shortDate(visaExpiry)} {C.visaExpiry}
+              </span>
+            )}
             {months.map((m, i) => (
-              <p key={m} className={`border-l border-line px-2 py-2 text-xs font-semibold text-gray-500 ${i % 2 ? 'bg-surface/60' : ''}`}>
+              <p key={m} className={`border-l border-line px-2 pb-8 pt-2 text-xs font-semibold text-gray-500 ${i % 2 ? 'bg-surface/60' : ''}`}>
                 {toDate(m).getMonth() === 0 ? `${toDate(m).getFullYear()}. ` : ''}
                 {monthFmt.format(toDate(m))}
               </p>
@@ -48,26 +66,18 @@ export default function SemesterView({ lang, start, today, items, done, visaExpi
           </div>
         </div>
 
-        <div className="relative grid flex-1 grid-cols-[220px_1fr] content-start">
-          {/* 달 배경 줄무늬 + 오늘 선 + 비자 만료 선 */}
-          <div className="pointer-events-none absolute inset-y-0 left-[220px] right-0 grid grid-cols-6">
+        <div className="relative grid flex-1 grid-cols-[140px_1fr] content-start sm:grid-cols-[220px_1fr]">
+          {/* 달 배경 줄무늬 */}
+          <div className="pointer-events-none absolute inset-y-0 left-[140px] right-0 grid grid-cols-6 sm:left-[220px]">
             {months.map((m, i) => (
               <div key={m} className={`border-l border-line ${i % 2 ? 'bg-surface/60' : ''}`} />
             ))}
-            {inRange(today) && (
-              <div className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${pct(today)}%` }}>
-                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white">
-                  {C.todayLine(shortDate(today))}
-                </span>
-              </div>
-            )}
-            {visaExpiry && inRange(visaExpiry) && (
-              <div className="absolute inset-y-0 w-0.5 bg-alert" style={{ left: `${pct(visaExpiry)}%` }}>
-                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-alert px-2 py-0.5 text-[11px] font-bold text-white">
-                  {shortDate(visaExpiry)} {C.visaExpiry}
-                </span>
-              </div>
-            )}
+          </div>
+
+          {/* 오늘 선 · 비자 만료 선: 막대보다 위, 이름 칸보다 아래 */}
+          <div className="pointer-events-none absolute inset-y-0 left-[140px] right-0 z-[15] sm:left-[220px]">
+            {inRange(today) && <div className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${pct(today)}%` }} />}
+            {visaExpiry && inRange(visaExpiry) && <div className="absolute inset-y-0 w-0.5 bg-alert" style={{ left: `${pct(visaExpiry)}%` }} />}
           </div>
 
           {rows.map((item) => {
@@ -77,13 +87,25 @@ export default function SemesterView({ lang, start, today, items, done, visaExpi
             const dueOnly = !item.startDate && item.dueDate && inRange(item.dueDate)
             return (
               <div key={item.id} className="contents">
-                <div className="border-b border-line px-4 py-2.5">
-                  <div className="flex items-center gap-2 text-xs">
+                {/* 왼쪽 이름 칸: 눌러도 상세가 열려요 */}
+                <button
+                  type="button"
+                  onClick={() => onOpen(item.id)}
+                  className="sticky left-0 z-20 min-w-0 cursor-pointer border-b border-r border-line bg-white px-3 py-2.5 text-left hover:bg-[#F9FAFC] sm:px-4"
+                >
+                  <span className="flex items-center gap-2 text-xs">
                     <span className={`rounded-md px-2 py-0.5 ${CAT[item.category].tag}`}>{groups[item.category].title}</span>
                     {n !== null && n >= 0 && <span className="font-bold text-alert">{n === 0 ? D.due.today : D.due.inDays(n)}</span>}
-                  </div>
-                  <p className={`mt-1.5 truncate text-[13px] font-bold ${done[item.id] ? 'text-gray-400 line-through' : 'text-ink'}`}>{item.short ?? item.text}</p>
-                </div>
+                  </span>
+                  <span className={`mt-1.5 block truncate text-[13px] font-bold ${done[item.id] ? 'text-gray-400 line-through' : 'text-ink'}`}>{item.short ?? item.text}</span>
+                  {/* 날짜가 아직 없으면 막대 대신 여기에 적어요 */}
+                  {!item.dueDate && (
+                    <span className="mt-0.5 block truncate text-[11px] text-gray-400">
+                      {C.undatedTitle}
+                      {item.due ? ` · ${item.due}` : ''}
+                    </span>
+                  )}
+                </button>
                 <div className="relative z-10 border-b border-line">
                   {span && (
                     <button
@@ -103,15 +125,6 @@ export default function SemesterView({ lang, start, today, items, done, visaExpi
                       className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer whitespace-nowrap rounded bg-alert px-2 py-1 text-[11px] font-bold text-white"
                     >
                       {C.due} {shortDate(item.dueDate as string)}
-                    </button>
-                  )}
-                  {!span && !dueOnly && (
-                    <button
-                      type="button"
-                      onClick={() => onOpen(item.id)}
-                      className={`absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer whitespace-nowrap rounded border border-dashed px-2 py-1 text-[11px] font-bold ${color.replace(/bg-\S+/, 'bg-white')}`}
-                    >
-                      {item.due ?? C.undatedTitle} · {C.undatedTitle}
                     </button>
                   )}
                 </div>
