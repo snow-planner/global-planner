@@ -1,3 +1,4 @@
+import type { QuickLinkKey } from './i18n/home'
 import type { ProgressMap } from './utils/progress'
 import type { Conditions, Lang, Term, YearMonth } from './types'
 
@@ -86,6 +87,16 @@ export const TASK_LINKS: { match: string; url: string }[] = [
   { match: '한국생활법령교육', url: SNOWBOARD_REQUIRED_EDU },
   { match: '성폭력예방교육', url: SNOWBOARD_REQUIRED_EDU },
   { match: '필수교육', url: SNOWBOARD_REQUIRED_EDU },
+]
+
+// 홈 "자주 가는 곳": 지식자료에 나온 주소만 써요 (포털·학사일정·수강신청·시간표는 지식자료에 주소가 없어서 아직 뺐어요)
+export const QUICK_LINKS: { key: QuickLinkKey; url: string }[] = [
+  { key: 'snowboard', url: SNOWBOARD_REQUIRED_EDU },
+  { key: 'visa', url: `${ISS}/visa/visa-extension.do` },
+  { key: 'credits', url: `${ISS}/academics/required-credits.do` },
+  { key: 'courses', url: `${ISS}/academics/mandatory-course.do` },
+  { key: 'topik', url: `${ISS}/academics/regarding-topics.do` },
+  { key: 'scholarship', url: `${ISS}/campus-life/department.do` },
 ]
 
 // 링크는 이 도메인일 때만 열어요 (AI가 만든 엉뚱한 주소 차단)

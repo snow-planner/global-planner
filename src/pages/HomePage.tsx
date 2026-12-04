@@ -1,74 +1,47 @@
-import { Link } from 'react-router-dom'
 import { usePlanner } from '../hooks/usePlanner'
-import { daysUntil, shortDate } from '../utils/today'
-import { getDashboardText } from '../i18n/dashboard'
-import { getNavText } from '../i18n/nav'
-import { ROUTES } from '../constants'
-import type { ChecklistItem } from '../types'
+import VisaCountdown from '../components/home/VisaCountdown'
+import NowCard from '../components/home/NowCard'
+import AskBox from '../components/home/AskBox'
+import UpcomingSchedule from '../components/home/UpcomingSchedule'
+import QuickLinks from '../components/home/QuickLinks'
+import { getDday } from '../utils/dday'
+import { upcomingEvents } from '../utils/schedule'
+import { todayDate } from '../utils/today'
+import { LOCALES } from '../i18n'
+import { getHomeText } from '../i18n/home'
 
-// 홈: 지금은 뼈대만 (다음 단계에서 비자 카운트다운 · 지금 할 일 카드 · 바로가기 추가)
+// 홈: 비자 카운트다운 → 지금 할 일 → 다가오는 일정 → 자주 가는 곳
 export default function HomePage() {
-  const { lang, ready, upcoming, ask } = usePlanner()
-  const D = getDashboardText(lang)
-  const N = getNavText(lang)
-  const now = upcoming[0]
-  const next = upcoming.slice(1, 6)
+  const { conditions, lang, ready, items, done, upcoming, progress, ask, askText } = usePlanner()
+  const H = getHomeText(lang)
 
-  const dueLabel = (item: ChecklistItem) => {
-    if (!item.dueDate) return item.due
-    const n = daysUntil(item.dueDate)
-    if (n === null) return item.due
-    return `${n === 0 ? D.due.today : D.due.inDays(n)} · ${shortDate(item.dueDate)}`
-  }
+  const visaExpiry = conditions.visa === 'd2' && conditions.visaExpiry ? conditions.visaExpiry : undefined
+  const dday = visaExpiry ? getDday(visaExpiry) : null
+  const events = upcomingEvents(items, done, visaExpiry)
+  const left = items.filter((i) => !done[i.id]).length
+  const today = new Intl.DateTimeFormat(LOCALES[lang], { month: 'long', day: 'numeric', weekday: 'short' }).format(todayDate())
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 lg:px-8">
-        {/* 지금 할 일 */}
-        <section aria-labelledby="home-now" className="rounded-2xl bg-brand-soft p-5">
-          <h2 id="home-now" className="text-xs font-bold text-brand">
-            {D.today}
-          </h2>
-          {!ready ? (
-            <div className="mt-3 h-6 w-2/3 animate-pulse rounded bg-white/70" />
-          ) : now ? (
-            <>
-              <p className="mt-2 text-lg font-bold text-ink">{now.text}</p>
-              <p className="mt-1 text-sm text-gray-600">{dueLabel(now)}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link to={ROUTES.tasks} className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
-                  {D.openChecklist}
-                </Link>
-                <button type="button" onClick={() => ask(now)} className="cursor-pointer rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-surface">
-                  {D.ask}
-                </button>
-              </div>
-            </>
-          ) : (
-            <p className="mt-2 text-sm text-gray-600">{N.noUpcoming}</p>
-          )}
-        </section>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-5 lg:gap-6 lg:px-8 lg:py-7">
+        <div>
+          <h2 className="text-2xl font-bold text-ink lg:text-[26px]">{H.greeting}</h2>
+          <p className="mt-1.5 text-sm text-gray-500">
+            {H.basis(today)} · {ready ? (left > 0 ? H.remaining(left) : H.allClear) : '…'}
+          </p>
+        </div>
 
-        {/* 다가오는 일 */}
-        <section aria-labelledby="home-upcoming">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 id="home-upcoming" className="text-base font-bold text-ink">
-              {N.upcoming}
-            </h2>
-            <Link to={ROUTES.tasks} className="text-sm font-semibold text-brand">
-              {N.seeAll}
-            </Link>
+        {dday && <VisaCountdown lang={lang} dday={dday} />}
+
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+          <div className="flex min-w-0 flex-col gap-4">
+            <NowCard lang={lang} ready={ready} item={upcoming[0]} progress={progress} onAsk={ask} />
+            <AskBox lang={lang} onAsk={askText} />
           </div>
-          {ready && next.length === 0 && <p className="text-sm text-gray-500">{N.noUpcoming}</p>}
-          <ul className="flex flex-col gap-2">
-            {next.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3">
-                <span className="min-w-0 truncate text-sm font-medium text-ink">{item.short ?? item.text}</span>
-                <span className="shrink-0 text-xs font-semibold text-gray-500">{dueLabel(item)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <UpcomingSchedule lang={lang} ready={ready} events={events} />
+        </div>
+
+        <QuickLinks lang={lang} />
       </div>
     </div>
   )

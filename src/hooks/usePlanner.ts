@@ -24,6 +24,7 @@ export interface PlannerContext {
   prefill: { id: number; text: string } | null
   askedId: string | null
   ask: (item: ChecklistItem) => void
+  askText: (text: string) => void // 직접 쓴 질문을 질문하기 입력창에 채워요
   handleAction: (action?: ChatAction) => void
 }
 

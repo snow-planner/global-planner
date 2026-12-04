@@ -30,7 +30,7 @@ export default function ConditionsPage() {
   )
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="fixed inset-0 flex overflow-hidden">
       <aside className="hidden w-[400px] shrink-0 flex-col overflow-y-auto bg-brand px-12 py-12 text-white lg:flex xl:w-[440px] short:px-10 short:py-8">
         <div className="flex items-center gap-3">
           <SnowMark size={44} inverted />

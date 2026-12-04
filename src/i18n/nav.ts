@@ -15,7 +15,7 @@ export interface NavText {
 const ko: NavText = {
   nav: { home: '홈', calendar: '캘린더', tasks: '할 일', chat: '질문하기', conditions: '내 조건' },
   pages: {
-    home: { title: '홈', sub: '지금 해야 할 일과 다가오는 마감' },
+    home: { title: '홈', sub: '지금 해야 할 일을 먼저 보여드려요' },
     calendar: { title: '캘린더', sub: '학기 일정을 한눈에' },
     tasks: { title: '할 일', sub: '할 일 · 진행 중 · 완료' },
     chat: { title: '질문하기', sub: '모르는 건 모국어로 물어보세요' },

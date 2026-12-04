@@ -108,6 +108,12 @@ export default function AppLayout() {
     navigate(ROUTES.chat)
   }
 
+  // 홈 질문 상자 → 질문하기 화면 입력창에 그대로 채워요
+  const askText = (text: string) => {
+    setPrefill((prev) => ({ id: (prev?.id ?? 0) + 1, text }))
+    navigate(ROUTES.chat)
+  }
+
   const saveConditions = (next: Conditions) => {
     setConditions(next)
     setLang(next.lang)
@@ -136,11 +142,12 @@ export default function AppLayout() {
     prefill,
     askedId,
     ask,
+    askText,
     handleAction,
   }
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="fixed inset-0 flex overflow-hidden">
       <Sidebar conditions={conditions} lang={lang} editing={editing} remaining={remaining} onEditConditions={() => setEditing(true)} />
 
       <div className="flex min-w-0 flex-1 flex-col">

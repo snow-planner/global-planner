@@ -35,6 +35,21 @@ export const HomeIcon = (p: IconProps) => (
   </svg>
 )
 
+export const ArrowRightIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+)
+
+// 여권(비자) 아이콘
+export const PassportIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <rect x="5" y="3" width="14" height="18" rx="2" />
+    <circle cx="12" cy="10" r="3" />
+    <path d="M9 17h6" />
+  </svg>
+)
+
 export const ChatIcon = (p: IconProps) => (
   <svg {...base} {...p}>
     <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
