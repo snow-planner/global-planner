@@ -45,7 +45,7 @@ const SOURCE_LABEL = new RegExp(
 )
 const LABEL_LINE = /^\s*(?:[-*•]\s*)?(?:\*\*|__)?[^:：\n]{1,30}(?:\*\*|__)?\s*[:：]/ // "담당 부서: …" 같은 짧은 항목 줄
 const PATH_LINE = /\s>\s/ // "유학생서비스팀 사이트 > 학업 > …" 같은 메뉴 경로
-const SEARCH_LAST_LINES = 8
+const SEARCH_LAST_LINES = 16 // 근거가 문서별로 여러 묶음이면 더 길어져요
 
 const cleanLine = (line: string) => line.replace(/(\*\*|__)/g, '').replace(/^\s*[-*•]\s*/, '').trim()
 
@@ -65,7 +65,22 @@ export function splitSource(text: string): { body: string; source?: string } {
   let end = start + 1
   while (end < lines.length && lines[end].trim() && (PATH_LINE.test(lines[end]) || LABEL_LINE.test(lines[end]))) end++
 
-  const source = lines.slice(start, end).map(cleanLine).filter(Boolean).join('\n')
+  // 근거를 문서별로 여러 묶음 적으면, 바로 위에 붙어 있는 근거 묶음도 같이 가져와요
+  for (let i = start - 1; i >= from; i--) {
+    const line = lines[i]
+    if (SOURCE_LABEL.test(line)) {
+      start = i
+      continue
+    }
+    if (!line.trim() || PATH_LINE.test(line) || LABEL_LINE.test(line)) continue
+    break
+  }
+
+  const source = lines
+    .slice(start, end)
+    .map(cleanLine)
+    .filter((line, i, all) => line && all.indexOf(line) === i) // 같은 줄(담당 부서 등)은 한 번만
+    .join('\n')
   const body = [...lines.slice(0, start), ...lines.slice(end)].join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()
   return body ? { body, source } : { body: text }
 }

@@ -65,10 +65,11 @@ const ISS = 'https://iss.sookmyung.ac.kr/iss'
 export const SOURCE_LINKS: { match: string; url: string }[] = [
   { match: '외국인 필수 과목', url: `${ISS}/academics/mandatory-course.do` },
   { match: '필수 학점', url: `${ISS}/academics/required-credits.do` },
-  { match: '토픽 성적표 업로드', url: `${ISS}/academics/score-reports.do` },
-  { match: '토픽 특강', url: `${ISS}/academics/support-programs.do` },
+  // 토픽 지식자료는 출처에 여러 페이지가 같이 적혀 있어서, 가장 포괄적인 주요 안내를 먼저 비교해요
   { match: '토픽관련 주요 안내', url: `${ISS}/academics/regarding-topics.do` },
   { match: '토픽 관련 주요 안내', url: `${ISS}/academics/regarding-topics.do` },
+  { match: '토픽 성적표 업로드', url: `${ISS}/academics/score-reports.do` },
+  { match: '토픽 특강', url: `${ISS}/academics/support-programs.do` },
   { match: '토픽(TOPIK)', url: `${ISS}/academics/regarding-topics.do` },
   { match: '학적 변동 > 졸업', url: `${ISS}/academics/graduate.do` },
   { match: '졸업', url: `${ISS}/academics/graduate.do` },
